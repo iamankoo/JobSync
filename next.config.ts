@@ -5,6 +5,13 @@ const nextConfig: NextConfig = {
   // Lets the e2e server use its own build folder so it can run next to a normal dev server.
   distDir: process.env.NEXT_DIST_DIR || ".next",
   turbopack: { root: __dirname },
+  async redirects() {
+    return [
+      // The member sign-in page is the first page visitors see. A temporary (307) server-side redirect, matched on the exact root path only:
+      // /login (which already forwards signed-in members to /dashboard), /privacy, /terms and every other route are untouched.
+      { source: "/", destination: "/login", permanent: false },
+    ];
+  },
   async headers() {
     return [
       {
