@@ -22,7 +22,7 @@ const using = (re: RegExp) => files.filter((f) => re.test(fs.readFileSync(f, "ut
 
 describe("the sending surface", () => {
   it("the sending switch is a compile-time constant (not configuration)", () => {
-    expect(SENDING_ENABLED).toBe(true);
+    expect(SENDING_ENABLED).toBe(false);
   });
 
   it("sendDraftFor / the drafts.send endpoint exist only in gmail/send.ts and the gated wiring in outreach/run.ts", () => {
@@ -34,7 +34,7 @@ describe("the sending surface", () => {
     expect(run).toContain("const gate: boolean = SENDING_ENABLED;");
     expect(run).toMatch(/\.\.\.\(gate\s*\?\s*\{\s*send: async \((opts)?\) => \{/);
     expect(run).toContain("runSendStep(buildRealSendDeps(config, sheet, timezone");
-    expect(fs.readFileSync(path.join(root, "lib/outreach/types.ts"), "utf8")).toContain("export const SENDING_ENABLED = true as const;");
+    expect(fs.readFileSync(path.join(root, "lib/outreach/types.ts"), "utf8")).toContain("export const SENDING_ENABLED = false as const;");
     expect(using(/process\.env\.[A-Z_]*SEND(ING)?_ENABLED/)).toEqual([]);
   });
 

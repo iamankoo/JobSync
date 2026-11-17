@@ -14,7 +14,7 @@ const ONE = [{ email: "jane@acme.example.com", name: "Jane Doe", company: "Acme"
 
 describe("the gate", () => {
   it("the code-level switch is open, but the workflow still refuses when it is handed a closed gate", () => {
-    expect(SENDING_ENABLED).toBe(true);
+    expect(SENDING_ENABLED).toBe(false);
   });
 
   it("with the gate closed the workflow does nothing at all (no Gmail call, no sheet write)", async () => {

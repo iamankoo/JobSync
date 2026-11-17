@@ -7,6 +7,9 @@ const GMAIL_API = "https://gmail.googleapis.com/gmail/v1/users/me";
 const state = { scopes: ["https://www.googleapis.com/auth/gmail.compose"], access: "ok" as "ok" | "reauth_required" | "not_authorized" };
 const updateGmailStatus = vi.fn(async () => undefined);
 
+// The send path is DORMANT in production (SENDING_ENABLED=false). These tests exercise its mechanics against MOCK servers only, so the switch is opened here for this file alone.
+vi.mock("@/lib/outreach/types", async (orig) => ({ ...(await orig<typeof import("@/lib/outreach/types")>()), SENDING_ENABLED: true }));
+
 vi.mock("@/lib/gmail/drafts", () => ({
   GMAIL_API: "https://gmail.googleapis.com/gmail/v1/users/me",
   DRAFTS_ENDPOINT: "https://gmail.googleapis.com/gmail/v1/users/me/drafts",

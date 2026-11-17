@@ -5,6 +5,15 @@ import { GMAIL_METADATA_SCOPE } from "./config";
 import { accessFor, DRAFTS_ENDPOINT, GMAIL_API } from "./drafts";
 import type { FetchLike } from "./oauth";
 import { updateGmailStatus } from "./store";
+import { SENDING_ENABLED } from "@/lib/outreach/types";
+
+/** Thrown by sendDraftFor while automatic sending is disabled. Nothing was requested from Gmail. */
+export class AutoSendDisabledError extends Error {
+  constructor() {
+    super("Automatic sending is disabled: JobSync only creates drafts; members send them manually in Gmail.");
+    this.name = "AutoSendDisabledError";
+  }
+}
 
 /**
  * The ONLY code that can send mail: it sends an already-created, already-verified DRAFT from the member's own mailbox
@@ -56,6 +65,9 @@ export function classifySendResponse(status: number, body: unknown, retryAfter?:
 }
 
 export async function sendDraftFor(memberId: MemberId, draftId: string, fetchFn: FetchLike = fetch): Promise<SendOutcome | { status: "no_access"; access: "not_authorized" | "reauth_required" | "failed" }> {
+  // The single Gmail send request in the application. Refuses BEFORE any token lookup or network call while automatic sending is disabled.
+  const enabled: boolean = SENDING_ENABLED;
+  if (!enabled) throw new AutoSendDisabledError();
   const access = await accessFor(memberId, fetchFn);
   if (!access.ok) return { status: "no_access", access: access.status };
   let res: Response;

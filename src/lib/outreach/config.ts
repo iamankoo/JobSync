@@ -41,6 +41,12 @@ export interface OutreachConfig {
    * (local "HH:MM", default 00:15), in batches of OUTREACH_IMPORT_BATCH (default 50) that are drafted and sent before the next one is imported.
    */
   importSchedule?: ImportScheduleConfig;
+  /**
+   * One-time seed for the "100 new connections" counter (see announce.ts): the exact ConnectionIDs of Connections members pasted directly into the sheet before
+   * counting started (the outage). Each counts ONCE toward the first 100 like any other new Connection, whatever its e-mail / role / drafting state.
+   * OUTREACH_COUNT_MANUAL_IDS, comma-separated. Unset = only Connections created from the counting start on count. There is no timestamp window.
+   */
+  countManualIds?: string[];
   /** Runtime only (never read from the environment): the runner has switched send-first mode off for the rest of its run because it stopped making progress. */
   sendFirstSuspended?: boolean;
 }
@@ -71,6 +77,7 @@ export function loadOutreachConfig(env: NodeJS.ProcessEnv = process.env): Outrea
       batchSize: int(env.OUTREACH_IMPORT_BATCH, DEFAULT_BATCH_SIZE, 1, DAILY_IMPORT_LIMIT),
       dailyLimit: int(env.OUTREACH_DAILY_LIMIT, DAILY_IMPORT_LIMIT, 1, DAILY_IMPORT_LIMIT),
     },
+    countManualIds: [...new Set((env.OUTREACH_COUNT_MANUAL_IDS ?? "").split(",").map((x) => x.trim()).filter((x) => /^[A-Za-z0-9_-]{1,64}$/.test(x)))],
     sendFirstAt: env.OUTREACH_SEND_FIRST_AT === undefined || env.OUTREACH_SEND_FIRST_AT.trim() === "" ? DEFAULT_SEND_FIRST_AT : int(env.OUTREACH_SEND_FIRST_AT.trim(), DEFAULT_SEND_FIRST_AT, 0, 1000),
   };
 }

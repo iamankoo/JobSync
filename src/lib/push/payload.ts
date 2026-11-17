@@ -166,12 +166,12 @@ export function connectionsAddedPayload(blockSize: number, total: number): PushP
   };
 }
 
-/** One notification per block of `blockSize` confirmed automated sends, e.g. "10 emails sent". `total` = sends so far. */
-export function emailsSentPayload(blockSize: number, total: number): PushPayload {
+/** One notification per 100 NEW Connections, manual and imported (incl. the one-time outage seed; see announce.ts). `total` = new Connections since counting began (100, 200, ...). */
+export function newConnectionsPayload(total: number): PushPayload {
   return {
-    title: `${blockSize} emails sent`,
-    body: clean(`JobSync has sent ${total} outreach emails so far — tap to view.`, 140),
-    url: "/gmail",
-    tag: `jobsync-emails-sent-${total}`,
+    title: "100 new connections added",
+    body: clean(`${total} new connections have been added — tap to view in Connections.`, 140),
+    url: "/connections",
+    tag: `jobsync-connections-100-${total}`,
   };
 }

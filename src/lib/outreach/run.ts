@@ -28,7 +28,7 @@ import { adoptExistingDrafts, type AdoptResult } from "./existing-drafts";
 import { registerManualConnections } from "./manual";
 import { OutreachSheet } from "./sheet";
 import { computeCounters, syncTracking, todayOf, type LedgerEntry } from "./sync";
-import { announceConnectionMilestones, announceSentBlocks, type NotifyAll } from "./announce";
+import { announceConnectionMilestones, ensureCountingStart, type NotifyAll } from "./announce";
 import { runGmailHealth, type GmailHealthDeps, type GmailHealthResult } from "./gmail-health";
 import { notifyEveryone, notifyMember } from "@/lib/push/notify";
 import { runSendStep, type SendDeps, type SendRunResult } from "./send-workflow";
@@ -57,7 +57,7 @@ export const sendFirstThreshold = (c: Pick<OutreachConfig, "sendFirstAt" | "send
 
 export interface CycleDeps {
   config: OutreachConfig;
-  sheet: Partial<Pick<OutreachSheet, "readPriority">> & Pick<OutreachSheet, "ensureTabs" | "readMaster" | "readTracking" | "appendTracking" | "updateTracking" | "upsertCounters" | "acquireLock" | "releaseLock" | "readSendLedger" | "claimMilestone" | "completeMilestone" | "releaseMilestone" | "claimedMilestones" | "setState">;
+  sheet: Partial<Pick<OutreachSheet, "readPriority">> & Pick<OutreachSheet, "ensureTabs" | "readMaster" | "readTracking" | "appendTracking" | "updateTracking" | "upsertCounters" | "acquireLock" | "releaseLock" | "readSendLedger" | "claimMilestone" | "completeMilestone" | "releaseMilestone" | "claimedMilestones" | "getState" | "setState">;
   connections: ConnectionsPort;
   ledger(): Promise<ReadonlyMap<string, LedgerEntry>>;
   connected(): Promise<MemberId[]>;
@@ -126,6 +126,8 @@ export async function runOutreachCycle(deps: CycleDeps): Promise<CycleResult> {
   };
   try {
     await deps.sheet.ensureTabs();
+    // The 100-Connection counter starts HERE, before this cycle registers or imports anything, so this cycle's own Connections count (recorded once, see announce.ts).
+    const countingStart = deps.notify ? await step("counting-start", () => ensureCountingStart(deps.sheet, deps.now())) : undefined;
     const gate: boolean = deps.gate ?? SENDING_ENABLED;
     // SEND-FIRST: with enough drafts already saved in Gmail, the only work is sending them. Nothing that creates more work (registering Connections, adopting
     // old drafts, importing, drafting) runs until the backlog is below the threshold. A count that fails (null) never switches the mode on.
@@ -144,7 +146,9 @@ export async function runOutreachCycle(deps: CycleDeps): Promise<CycleResult> {
     // Sending runs FIRST with its own time slice, so slow drafting or Sheets back-off can never starve it.
     if (gate && deps.send) result.send = await step("send", () => deps.send!({ sendFirst }));
     else result.send = { status: "disabled", sent: 0, blocked: 0, needsReview: 0, failed: 0, waiting: 0, duplicatesPrevented: 0, reconciled: 0, stoppedBecause: "none", errors: [] };
-    if (!sendFirst) result.import = await step("import", async () => {
+    // With notifications on, JobSync creates no new Connection until the counting start is recorded (a failed record is retried next cycle), so none is ever created uncounted.
+    const countingReady = !deps.notify || countingStart !== undefined;
+    if (!sendFirst && countingReady) result.import = await step("import", async () => {
       // The owner's schedule decides whether and how much to import now (pause, daily start time, batches of 50 that are drafted and sent first).
       const at = deps.now();
       const { records } = await deps.sheet.readTracking();
@@ -162,19 +166,20 @@ export async function runOutreachCycle(deps: CycleDeps): Promise<CycleResult> {
     });
     const pressured = (deps.rateLimitHits?.() ?? 0) >= DRAFT_YIELD_AFTER_RATE_LIMITS;
     result.drafts = deps.draft && !pressured && !sendFirst ? ((await step("drafts", () => deps.draft!(deps.config.draftsPerRun))) ?? "skipped") : "skipped";
+    let latestConnections: Awaited<ReturnType<ConnectionsPort["listFresh"]>> | undefined;
     const sync = () =>
       step("sync", async () => {
         const connections = await deps.connections.listFresh();
+        latestConnections = connections; // the 100-Connection counter reuses this list: no extra Sheets read
         await syncTracking({ sheet: deps.sheet, ledger: await deps.ledger(), connected: await deps.connected(), connections, now: deps.now });
       });
     await sync();
     // System notifications to all three members: only AFTER the work they describe is saved and confirmed in the ledgers.
-    if (deps.notify) {
+    if (deps.notify && countingStart !== undefined) {
       const notify = deps.notify;
-      const ctx = { sheet: deps.sheet, notify, now: deps.now };
+      const ctx = { sheet: deps.sheet, notify, now: deps.now, connections: async () => latestConnections ?? deps.connections.listFresh(), ...(countingStart !== undefined ? { since: countingStart } : {}), ...(deps.config.countManualIds?.length ? { seedIds: deps.config.countManualIds } : {}) };
       const added = await step("announce-connections", () => announceConnectionMilestones(ctx));
-      const blocks = await step("announce-sent", () => announceSentBlocks(ctx));
-      result.announced = { connections: added?.announced ?? 0, sentBlocks: blocks?.announced ?? 0 };
+      result.announced = { connections: added?.announced ?? 0, sentBlocks: 0 }; // no e-mail is sent, so there is no "emails sent" notification
     }
     if (deps.gmailHealth) {
       const health = deps.gmailHealth;

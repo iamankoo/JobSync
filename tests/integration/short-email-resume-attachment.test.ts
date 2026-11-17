@@ -6,6 +6,9 @@ import { randomBytes } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
+// The send path is DORMANT in production (SENDING_ENABLED=false). These tests exercise its mechanics against MOCK servers only, so the switch is opened here for this file alone.
+vi.mock("@/lib/outreach/types", async (orig) => ({ ...(await orig<typeof import("@/lib/outreach/types")>()), SENDING_ENABLED: true }));
+
 vi.mock("@/lib/auth/session", async (orig) => ({ ...(await orig<typeof import("@/lib/auth/session")>()), getSession: vi.fn() }));
 
 import { getSession } from "@/lib/auth/session";

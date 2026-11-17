@@ -82,6 +82,20 @@ describe("ten-minute drafting delay", () => {
     expect(order).toEqual(["man1", "man2", "imp1", "imp2"]);
   });
 
+  it("hand-pasted rows (numeric IDs, no 'Source:' note) rank as manual: drafted before older imported ones; a pasted row WITHOUT an e-mail address is skipped and blocks nothing", async () => {
+    const clock = { t: T0 + 60 * MIN };
+    const imported = (id: string, at: number) => conn(id, at, { notes: `Source: Outreach Database c_${id}` });
+    const w = worker([imported("imp1", T0), conn("10032", T0 + 30 * MIN, { email: "" }), conn("10001", T0 + 31 * MIN), conn("10002", T0 + 32 * MIN)], clock, { limit: 1 });
+    const order: string[] = [];
+    for (let k = 0; k < 4; k++) {
+      const before = w.mail.drafts.length;
+      await w.run();
+      if (w.mail.drafts.length > before) order.push(w.mail.drafts[before]!.to!.split("@")[0]);
+    }
+    expect(order).toEqual(["10001", "10002", "imp1"]);
+    expect(w.mail.drafts.every((d) => d.to !== "")).toBe(true);
+  });
+
   it("a delayed (too new) Connection never blocks older ones that are already eligible", async () => {
     const clock = { t: T0 + 30 * MIN };
     const w = worker([conn("new", T0 + 29 * MIN), conn("old", T0)], clock);

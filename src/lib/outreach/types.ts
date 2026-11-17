@@ -25,11 +25,11 @@ export const MAX_IMPORT_ATTEMPTS = 3;
 
 /**
  * The code-level sending switch. It is a compile-time constant, NOT an environment variable, so configuration alone cannot flip it.
- * It is now `true`: the send workflow exists and is tested, but NOTHING runs unless the outreach cron is enabled
- * (OUTREACH_ENABLED=true plus OUTREACH_CRON_SECRET and OUTREACH_SPREADSHEET_ID), and every send still has to pass all 14 validations,
- * the daily limits and (when configured) the recipient allowlist. Setting it back to `false` instantly disables all sending.
+ * It is `false`: JobSync NEVER sends e-mail automatically. It creates drafts in each member's Gmail and the member reviews and sends them by hand
+ * in Gmail. The cycle does not build the send step, and the one function that calls Gmail's drafts.send (the drafts.send wrapper in gmail/send.ts) refuses
+ * before any network call while this is false. Only tests with MOCK ports can pass `gate: true`.
  */
-export const SENDING_ENABLED = true as const;
+export const SENDING_ENABLED = false as const;
 
 /** "existing-draft": a Connection that already had unsent JobSync drafts in the members' Gmail (e.g. Network Finder drafts) and was brought into the send workflow. */
 export type ContactSource = "outreach-database" | "manual" | "existing-draft";

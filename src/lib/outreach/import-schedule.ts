@@ -3,8 +3,8 @@
  *  - nothing is imported before `importsFrom` (a pause while the existing Connections are drafted and sent for all three members);
  *  - each day's allowance opens at `dayStart` local time (default 00:15) and holds `dailyLimit` contacts (200) until the next day's start;
  *  - contacts come in BATCHES (default 50): a batch is imported, then the next one only once every Connection of the batches already imported
- *    in this day's window is finished for all three members (sent, or stopped for review / blocked / failed), so each batch is drafted and sent
- *    before the next arrives. A Connection that is still unfinished BATCH_MAX_WAIT_MS after it was claimed no longer holds the queue.
+ *    in this day's window is finished for all three members: DRAFTED and ready for the member to review and send by hand in Gmail (JobSync no longer
+ *    sends), or stopped for review / blocked / failed. A batch never waits for its e-mails to be sent. A Connection that is still unfinished BATCH_MAX_WAIT_MS after it was claimed no longer holds the queue.
  * Only the import is scheduled; drafting and sending of Connections already in JobSync (manual ones first) always continue.
  */
 import type { TrackingRecord } from "./types";
@@ -45,8 +45,9 @@ export function windowStartOf(now: Date, timeZone: string, dayStart: string): Da
 
 const counts = (r: TrackingRecord) => r.source === "outreach-database" && (r.importStatus === "added" || r.importStatus === "importing") && r.lastError !== "linked-existing";
 
-/** Finished for all three members as far as the import schedule is concerned. */
+/** Finished for all three members as far as the import schedule is concerned: drafted (ready for manual review in Gmail) or stopped. Sending is manual and never awaited. */
 export function batchItemDone(r: TrackingRecord, nowMs: number): boolean {
+  if (r.processing === "drafted") return true;
   if (r.importStatus === "import_failed" || r.lastError === "linked-existing") return true;
   if (r.processing === "sent" || r.processing === "needs_review" || r.processing === "failed") return true;
   if (r.sendStatus === "sent" || r.sendStatus === "review" || r.sendStatus === "blocked" || r.sendStatus === "uncertain") return true;
@@ -67,6 +68,6 @@ export function decideImport(records: readonly TrackingRecord[], now: Date, time
   if (filled > 0) return { allowed: true, take: Math.min(size - filled, left), batch, ...base };
   // A batch is complete: the next one waits until every Connection imported in this window is finished.
   const open = inWindow.filter((r) => !batchItemDone(r, now.getTime())).length;
-  if (open > 0) return { allowed: false, reason: `batch ${batch - 1}: ${open} Connections are still being drafted / sent; the next ${size} follow when they are done`, ...base };
+  if (open > 0) return { allowed: false, reason: `batch ${batch - 1}: ${open} Connections are still being drafted; the next ${size} follow when they are done`, ...base };
   return { allowed: true, take: Math.min(size, left), batch, ...base };
 }
