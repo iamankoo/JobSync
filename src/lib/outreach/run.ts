@@ -23,7 +23,7 @@ import { loadOutreachConfig, type OutreachConfig } from "./config";
 import { eligibleIdSet, firstInDuplicateGroups, importEligibility, parseMasterRows } from "./contacts";
 import { resolvePriorityContacts } from "./priority";
 import { runOutreachImport, type ConnectionsPort, type ImportResult } from "./importer";
-import { decideImport } from "./import-schedule";
+import { decideImport, manualBacklog } from "./import-schedule";
 import { adoptExistingDrafts, type AdoptResult } from "./existing-drafts";
 import { registerManualConnections } from "./manual";
 import { OutreachSheet } from "./sheet";
@@ -152,6 +152,13 @@ export async function runOutreachCycle(deps: CycleDeps): Promise<CycleResult> {
       // The owner's schedule decides whether and how much to import now (pause, daily start time, batches of 50 that are drafted and sent first).
       const at = deps.now();
       const { records } = await deps.sheet.readTracking();
+      // MANUAL FIRST: Connections added by hand (by a member in the app, or pasted into the Connections sheet) are registered and drafted before the big
+      // Outreach Database is touched. The import waits while any of them is still waiting for its drafts, or when they could not be registered this cycle.
+      const waiting = result.manual === undefined ? -1 : manualBacklog(records, at.getTime());
+      if (waiting !== 0) {
+        const reason = waiting < 0 ? "manual Connections could not be registered this cycle; the Outreach Database import waits" : `${waiting} manual Connection(s) are still being drafted; the Outreach Database import resumes when they are done`;
+        return { day: todayOf(at, deps.timezone), importedThisRun: 0, importedToday: 0, dailyLimit: deps.config.dailyLimit, resumed: 0, linkedExisting: 0, failed: 0, stoppedBecause: "manual-first", masterRejected: 0, queueRemaining: 0, errors: [], schedule: { reason, windowStart: "", importedInWindow: 0 } } satisfies ImportResult;
+      }
       const sched = deps.config.importSchedule;
       if (!sched) return runOutreachImport({ sheet: deps.sheet, connections: deps.connections, now: deps.now, timezone: deps.timezone, dailyLimit: deps.config.dailyLimit, perRun: deps.config.perRun, ownerOverride: deps.config.ownerOverride, staleClaimMs: 120_000, ...(deps.deadline ? { deadline: deps.deadline } : {}) });
       const plan = decideImport(records, at, deps.timezone, sched);

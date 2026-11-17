@@ -54,6 +54,19 @@ export function batchItemDone(r: TrackingRecord, nowMs: number): boolean {
   return nowMs - Date.parse(r.claimedAt) >= BATCH_MAX_WAIT_MS;
 }
 
+/** A manual Connection that is still unfinished this long after it was registered no longer holds the import back (so one stuck row cannot stop the import for ever). */
+export const MANUAL_FIRST_MAX_WAIT_MS = 24 * 60 * 60_000;
+
+/**
+ * MANUAL FIRST: Connections a member added by hand (including rows pasted straight into the Connections sheet) have priority over the Outreach Database.
+ * Returns how many of them are still waiting for their drafts (registered, but not yet drafted for all three members). While there are any, the
+ * Outreach Database import is not started; it resumes by itself once they are drafted (or stopped for review / failed). Rows older than
+ * MANUAL_FIRST_MAX_WAIT_MS never hold the import back.
+ */
+export function manualBacklog(records: readonly TrackingRecord[], nowMs: number): number {
+  return records.filter((r) => r.source === "manual" && r.importStatus === "added" && (r.processing === "awaiting" || r.processing === "drafting") && nowMs - Date.parse(r.claimedAt) < MANUAL_FIRST_MAX_WAIT_MS).length;
+}
+
 export function decideImport(records: readonly TrackingRecord[], now: Date, timeZone: string, cfg: ImportScheduleConfig): ImportDecision {
   const ws = windowStartOf(now, timeZone, cfg.dayStart);
   const inWindow = records.filter((r) => counts(r) && Date.parse(r.claimedAt) >= ws.getTime());

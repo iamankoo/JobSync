@@ -57,3 +57,24 @@ Members reconnect Gmail on the new host only if the encryption key or the 7-day 
 3. Pause the Netlify cron job; set `OUTREACH_ENABLED=true`; add the cron-job.org job: GET `/api/cron/outreach-inline`, Bearer secret, every 10 minutes.
 4. Watch two cycles in the Vercel logs (`[outreach] {...}` lines), then the Usage page after a day.
 Rollback: pause the Vercel cron job, re-enable the Netlify one.
+
+## Migration status (verified 17 Nov 2026, evening)
+
+**Overall: PENDING** (the runner and the integrations are live and verified; the items below are still open).
+
+| Area | Status | Evidence |
+|---|---|---|
+| Hosting | PASS | Lakshya's Hobby project `sync-jobs`, https://sync-jobs.vercel.app, deployed from a clean copy of commit `14c2caf` with the Vercel CLI (git-triggered deploys are blocked on Hobby for commits authored by a different GitHub user). |
+| Homepage / login / privacy / terms | PASS | `/` answers 307 to `/login`; `/login`, `/privacy`, `/terms` answer 200. |
+| Environment variables | PASS | 34 names in Production; `GMAIL_TRACK_SENT`, `OUTREACH_SEND_*`, `OUTREACH_BACKGROUND_URL` are absent. |
+| Google OAuth | PASS | `https://sync-jobs.vercel.app/api/gmail/callback` added to the client's redirect URIs (the three existing ones kept). Google accepts it. |
+| Gmail connections | PASS (expires) | All three members reconnected on 17 Nov and map to the right accounts. The OAuth app is in Testing, so each token lasts 7 days: reconnect again around 24 Nov. |
+| Sign-in and Sheets | PASS | Member sign-in works; Sheets-backed pages answer 200; no 4xx/5xx in the runtime logs. |
+| Old triggers | PASS | The Netlify site is disabled by Netlify (`usage_exceeded`); the old Vercel host answers 402. Neither can run a cycle. |
+| Runner | PASS | One cron-job.org job, every 10 minutes, GET `/api/cron/outreach-inline`. First cycles: 89 s, 60 s, 0 errors, no overlap, nothing sent, no duplicate imports or drafts. |
+| Automatic sending | PASS | Permanently disabled; no new Send Ledger rows; cycle reports `send: disabled`. |
+| 100-Connection milestone | PENDING | Counting started 17 Nov 19:30 UTC; 59 seeded outage rows plus new Connections must reach 100 before the first notification. Not yet observed. |
+| Hobby limits | WATCH | Memory and CPU use per cycle must be read from the Usage page after a full day; if Active CPU approaches 4 CPU-hours a month, lengthen the interval. |
+| Daily notification jobs | PENDING | On 17 Nov the two cron-job.org jobs (morning / nightly) pointed at the old blocked host `jobsbyarillabs.vercel.app` and failed daily; later the same evening they no longer existed in the cron-job.org account (not deleted by this migration work). They must be (re)created against `https://sync-jobs.vercel.app/api/cron/daily-notifications?slot=morning` (10:00 IST) and `?slot=night` (22:00 IST) with `Authorization: Bearer <CRON_SECRET>`. The endpoint sends each slot at most once per member per day and answers 409 outside the slot's local-time window. |
+
+Manual Connections first: the Outreach Database import is held back while any manual Connection (added in the app, or pasted into the Connections sheet) is still waiting for its drafts, and resumes by itself afterwards (see `manualBacklog` in `src/lib/outreach/import-schedule.ts`).

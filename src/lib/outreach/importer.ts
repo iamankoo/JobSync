@@ -52,7 +52,7 @@ export interface ImportResult {
   resumed: number;
   linkedExisting: number;
   failed: number;
-  stoppedBecause: "daily-limit" | "run-limit" | "no-more-eligible" | "deadline" | "error" | "none" | "scheduled";
+  stoppedBecause: "daily-limit" | "run-limit" | "no-more-eligible" | "deadline" | "error" | "none" | "scheduled" | "manual-first";
   /** Set when the import schedule (import-schedule.ts) held the import back or limited it: why, and which batch of the day this was. */
   schedule?: { reason?: string; batch?: number; windowStart: string; importedInWindow: number };
   masterRejected: number;
