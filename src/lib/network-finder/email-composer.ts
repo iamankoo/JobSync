@@ -358,6 +358,12 @@ const CLOSING = "I have attached my resume for your reference. Thank you for you
 
 export const signatureFor = (p: Pick<EmailPlan, "member">) => `Best regards,\n${p.member.fullName}\nLinkedIn: ${p.member.linkedinUrl}\nGitHub: ${p.member.githubUrl}`;
 
+/**
+ * One paragraph as continuous text: every line break (and the spaces around it) inside it becomes a single space, so the
+ * receiving mail client wraps it to the screen. A writer that hard-wraps its lines would otherwise leave ragged breaks mid-sentence.
+ */
+export const reflowParagraph = (text: string) => text.replace(/\s*[\r\n]+\s*/g, " ").replace(/[ \t]{2,}/g, " ").trim();
+
 /** Drops a greeting the writer added and any sign-off/thanks block at the end (we add our own, exactly once). */
 export function cleanParagraphs(paragraphs: string[], fullName: string): string[] {
   const out = paragraphs.map((x) => x.trim()).filter(Boolean);
@@ -366,11 +372,11 @@ export function cleanParagraphs(paragraphs: string[], fullName: string): string[
   while (out.length && out[out.length - 1].split("\n").every((line) => signoff.test(line.trim()) || !line.trim())) out.pop();
   // A sign-off glued to the last paragraph ("…consideration.\nBest regards,\nName").
   if (out.length) out[out.length - 1] = out[out.length - 1].split("\n").filter((line) => !signoff.test(line.trim())).join("\n").trim();
-  return out.filter(Boolean);
+  return out.map(reflowParagraph).filter(Boolean);
 }
 
 export function assembleEmail(p: EmailPlan, paragraphs: string[]): string {
-  const paras = [...paragraphs];
+  const paras = paragraphs.map(reflowParagraph).filter(Boolean);
   // The closing is fixed, whoever wrote the body: drop any resume offer / thanks the writer put in the last paragraph, then add ours.
   const last = paras.pop() ?? "";
   const kept = (last.match(/[^.!?]+[.!?]+(\s+|$)|[^.!?]+$/g) ?? []).map((x) => x.trim()).filter((x) => x && !/resume|\bCV\b|thank you|thanks/i.test(x)).join(" ");
