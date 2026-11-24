@@ -5,7 +5,6 @@
  */
 import { describe, expect, it, vi } from "vitest";
 import type { MemberId } from "@/config/members";
-import { DRAFT_BACKLOG_LIMIT } from "@/lib/gmail/draft-backlog";
 import { HARD_STOP_MS, runOutreachInBackground } from "@/lib/outreach/background";
 import { DEFAULT_SEND_FIRST_AT, loadOutreachConfig } from "@/lib/outreach/config";
 import { OUTREACH_LOCK_TTL_MS, SEND_FIRST_SLICE_MS, SEND_SLICE_BACKLOG_MS, SEND_SLICE_MS, runOutreachCycle, type CycleDeps } from "@/lib/outreach/run";
@@ -30,10 +29,8 @@ describe("configuration", () => {
     expect(loadOutreachConfig(env({ OUTREACH_SEND_FIRST_AT: "20" })).sendFirstAt).toBe(20);
     for (const bad of ["abc", "-3", "2.5", "5000", "NaN"]) expect(loadOutreachConfig(env({ OUTREACH_SEND_FIRST_AT: bad })).sendFirstAt).toBe(50);
   });
-  it("the other limits are untouched: 200 imports per rolling 24 h, and the separate 100-draft rule for drafting", () => {
+  it("the other limits are untouched: 200 imports per rolling 24 h (drafting has no unsent-draft cap)", () => {
     expect(DAILY_IMPORT_LIMIT).toBe(200);
-    expect(DRAFT_BACKLOG_LIMIT).toBe(100);
-    expect(DEFAULT_SEND_FIRST_AT).toBeLessThan(DRAFT_BACKLOG_LIMIT);
     expect(loadOutreachConfig(env({ OUTREACH_DAILY_LIMIT: "999" })).dailyLimit).toBe(200);
   });
 });
@@ -99,7 +96,7 @@ describe("the cycle", () => {
     expect((await runOutreachCycle(build(o, { savedDrafts: async () => 900 }, { OUTREACH_SEND_FIRST_AT: "0" }).deps)).mode).toBe("normal");
   });
 
-  it("a count that cannot be obtained never switches the mode on: the normal cycle runs (and the 100-draft gate fails closed for drafting as before)", async () => {
+  it("a count that cannot be obtained never switches the mode on: the normal cycle runs (drafting stays uncapped)", async () => {
     const o = await open();
     for (const savedDrafts of [async () => null, async () => { throw new Error("Gmail down"); }, undefined]) {
       const { deps, send } = build(o, { ...(savedDrafts ? { savedDrafts } : {}) });

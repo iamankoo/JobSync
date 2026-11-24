@@ -23,7 +23,6 @@ import { invalidateTableCache } from "@/lib/google-sheets/table";
 import { loadNetworkFinderConfig } from "@/lib/network-finder/config";
 import type { CompanyResearcher } from "@/lib/network-finder/company-research";
 import { existingConnections, existingDraftDeps, existingJobs } from "@/lib/network-finder/gateways";
-import { getDraftBacklogGate } from "@/lib/gmail/draft-backlog";
 import { runPendingDrafts, type PipelineDeps } from "@/lib/network-finder/pipeline";
 import { createSheetsStores } from "@/lib/network-finder/sheets-stores";
 import type { Connection } from "@/types/domain";
@@ -85,7 +84,7 @@ function mockGoogle() {
     /** Scripted responses for drafts.send, consumed in order: "ok" (default), a status number, or "timeout-but-sent" / "timeout-not-sent". */
     sendScript: [] as (number | "ok" | "timeout-but-sent" | "timeout-not-sent")[],
     metadata: false,
-    /** Mailboxes whose drafts.list answers 500 (the backlog gate must then fail closed). */
+    /** Mailboxes whose drafts.list answers 500 (drafting must not depend on that listing at all). */
     failList: new Set<string>(),
     /** Drafts a member wrote by hand: they are in the Drafts folder but are NOT JobSync-generated (never counted). */
     handwritten: {} as Record<string, number>,
@@ -112,7 +111,7 @@ function mockGoogle() {
       drafts.push({ mailbox: who as MemberId, id, raw, ...parseMime(raw) });
       return Response.json({ id, message: { threadId: `thread-${drafts.length}` } });
     }
-    // drafts.list (what the backlog gate counts): ids of the drafts that are really in THIS mailbox's Drafts folder (sent ones are gone).
+    // drafts.list (read-only; used only by the send step): ids of the drafts that are really in THIS mailbox's Drafts folder (sent ones are gone).
     if (url.startsWith("https://gmail.googleapis.com/gmail/v1/users/me/drafts?") && (init?.method ?? "GET") === "GET") {
       const who = (init?.headers as Record<string, string>).Authorization.replace("Bearer access-", "");
       if (state.failList.has(who)) return new Response("boom", { status: 500 });
@@ -230,7 +229,6 @@ beforeEach(async () => {
   vi.stubEnv("GOOGLE_OAUTH_REDIRECT_URI", "http://localhost:3000/api/gmail/callback");
   vi.stubEnv("GMAIL_TOKEN_ENCRYPTION_KEY", randomBytes(32).toString("base64"));
   vi.stubEnv("NEMOTRON_API_KEY", "");
-  getDraftBacklogGate().invalidate(); // the process-wide gate caches its count: every test starts from a fresh one
   google = mockGoogle();
   vi.stubGlobal("fetch", google.fn);
   for (const m of MEMBERS) await connectGmail(m);
@@ -372,9 +370,9 @@ describe("resume attachment for all three members (mock Gmail; nothing is sent)"
     await add("anni", FORM);
     await work();
     const all = google.urls.filter((u) => u.includes("gmail.googleapis.com"));
-    // The backlog gate counts the members' Drafts folders with read-only drafts.list calls (ids only); they are the only other Gmail calls.
+    // Drafting makes NO drafts.list call at all: it never reads or counts a member's Drafts folder.
     const lists = all.filter((u) => /^GET https:\/\/gmail\.googleapis\.com\/gmail\/v1\/users\/me\/drafts\?maxResults=500&fields=/.test(u));
-    expect(lists.length).toBeGreaterThanOrEqual(3);
+    expect(lists).toHaveLength(0);
     const calls = all.filter((u) => !lists.includes(u));
     expect(calls.filter((u) => u.startsWith("POST ")).length).toBe(3);
     expect(calls.filter((u) => u.startsWith("GET ")).length).toBe(3); // every attached draft is read back
@@ -862,39 +860,36 @@ describe("send workflow with the real Gmail adapters (mock Gmail server)", () =>
     expect(google.sentLog).toHaveLength(12);
   });
 
-  describe("draft backlog protection in the full cycle (real Gmail adapters, mock Gmail server)", () => {
-    // What the production send wrapper does: after sending, the cached backlog count is dropped so the drafting step recounts.
-    const sendThenRecount = async () => {
-      try {
-        return await runSendStep(sendDeps());
-      } finally {
-        getDraftBacklogGate().invalidate();
-      }
-    };
+  describe("send step and drafting in the full cycle (real Gmail adapters, mock Gmail server)", () => {
+    const sendThenRecount = () => runSendStep(sendDeps());
     const NEWCO = { ...FORM, name: "Late Person", email: "late@newco.example", company: "NewCo", companyUrl: "https://newco.com" };
     const ledgerKeys = () => ledger().map((r) => r[0]);
 
-    it("with 100+ pending drafts in RISHII's Gmail: sending keeps priority and sends EVERY eligible draft, only Rishii's drafting is paused, and it resumes below 100", async () => {
+    it("with 100+ pending drafts in RISHII's Gmail: sending drains them and drafting for ALL three members carries on in the same cycle (no cap)", async () => {
       await seedPending(100, "", "rishii"); // 100 other unsent JobSync drafts in Rishii's Gmail, on top of his 4 real ones
       const lateConn = await add("anni", NEWCO); // a new manual Connection is waiting for its drafts
-      getDraftBacklogGate().invalidate();
       const draftsBefore = google.drafts.length;
 
       const first = await runOutreachCycle(cycle({ gate: true, send: sendThenRecount }));
       expect(first.send).toMatchObject({ status: "ran", sent: 12 }); // all twelve eligible drafts (4 Connections x 3 members) went out in this one call
       expect(sendPosts()).toHaveLength(12);
-      // Rishii: 104 - 4 = 100, still at HIS limit. Anni and Lukky are at 0: they get their drafts of the waiting Connection.
-      expect(first.drafts).toMatchObject({ created: 2, paused: expect.stringMatching(/drafting paused for rishii: 100 unsent drafts/) });
-      expect(google.drafts).toHaveLength(draftsBefore + 2);
-      expect(ledgerKeys().filter((k) => k.includes(lateConn.connectionId)).sort()).toEqual([`contact:${lateConn.connectionId}:anni`, `contact:${lateConn.connectionId}:lukky`]);
-
-      // one more pending draft is gone from Gmail (sent by hand): 99 pending -> drafting resumes by itself on the next cron call
-      google.sentDrafts.add(google.drafts.find((d) => !google.sentDrafts.has(d.id) && d.subject === "seed")!.id);
-      getDraftBacklogGate().invalidate();
+      // Rishii still holds 100 unsent drafts, and that changes nothing: all three members get their draft of the waiting Connection.
+      expect(first.drafts).toMatchObject({ created: 3 });
+      expect(google.drafts).toHaveLength(draftsBefore + 3);
+      expect(ledgerKeys().filter((k) => k.includes(lateConn.connectionId)).sort()).toEqual(["anni", "lukky", "rishii"].map((m) => "contact:" + lateConn.connectionId + ":" + m));
       const second = await runOutreachCycle(cycle({ gate: true, send: sendThenRecount }));
-      expect(second.drafts).toMatchObject({ created: 1 }); // Rishii's own draft, now that he is below 100
-      expect((second.drafts as { paused?: string }).paused).toBeUndefined();
-      expect(ledgerKeys().filter((k) => k.includes(lateConn.connectionId))).toHaveLength(3); // all three members drafted for the late Connection, once each
+      expect(ledgerKeys().filter((k) => k.includes(lateConn.connectionId))).toHaveLength(3); // never a second draft for the same Connection and member
+      expect(second.drafts).toMatchObject({ created: 0 });
+    });
+
+    it("the Outreach cycle itself keeps creating drafts with 500 unsent drafts waiting for every member, and reports no pause", async () => {
+      await seedPending(1500);
+      const c = await add("rishii", NEWCO);
+      const out = await runOutreachCycle(cycle()); // the shipped state: sending is off
+      expect(out.drafts).toMatchObject({ created: 3 });
+      expect(JSON.stringify(out.drafts)).not.toMatch(/paused/);
+      expect(ledger().filter((x) => x[3] === c.connectionId && x[5] === "created")).toHaveLength(3);
+      expect(google.urls.some((u) => /\/messages\/send|\/drafts\/send/.test(u))).toBe(false); // sending stays off
     });
 
     it("drafts that are not ready to send (flagged for review, e.g. no verified resume) stay untouched in Gmail while everything else drains", async () => {
@@ -908,16 +903,12 @@ describe("send workflow with the real Gmail adapters (mock Gmail server)", () =>
       for (let i = 0; i < 3; i++) await runSendStep(sendDeps());
       expect(sendPosts()).toHaveLength(11); // every later call leaves it alone too
       expect((await readDraftLedger({ fresh: true })).get(row.draftKey)?.status).toBe("created");
-      getDraftBacklogGate().invalidate();
-      expect(await getDraftBacklogGate().check()).toMatchObject({ pending: 0 }); // needs a person: not part of the ELIGIBLE backlog...
-      expect(getDraftBacklogGate().last()).toMatchObject({ parked: 1 }); // ...but counted and reported, never discarded
     });
 
     it("EVERY unsent JobSync draft is found however old (no creation-date cutoff): sent from its own mailbox with its own resume, with no new draft created", async () => {
       for (const r of sheets.dataRows("Connections")) r[10] = "2026-08-01T00:00:00.000Z"; // the Connections were created months ago
       invalidateTableCache();
       outreach = newOutreachSpreadsheet(masterGrid([])); // and nothing has ever tracked them
-      getDraftBacklogGate().invalidate();
       const draftsBefore = google.drafts.length;
       const out = await runOutreachCycle(cycle({ gate: true, send: sendThenRecount }));
       expect(out.existing).toMatchObject({ adopted: 4, orphaned: 0 });
@@ -936,7 +927,7 @@ describe("send workflow with the real Gmail adapters (mock Gmail server)", () =>
       expect(sendPosts()).toHaveLength(12); // never twice
     });
 
-    it("an unsendable draft is parked through the real wiring: only the ledger note changes, the Gmail draft stays exactly as it is, and it leaves the eligible backlog", async () => {
+    it("an unsendable draft is parked through the real wiring: only the ledger note changes, the Gmail draft stays exactly as it is, and it is recorded once", async () => {
       outreach.fake.tabs.set("Outreach Exclusions", [["Value", "Reason", "AddedAt", "AddedBy"], ["full@acme.example.com", "asked not to be contacted", "", "anni"]]);
       const cfg = loadOutreachConfig({ OUTREACH_ENABLED: "true", OUTREACH_SPREADSHEET_ID: "outreach-test" } as unknown as NodeJS.ProcessEnv);
       const r = await runSendStep(buildRealSendDeps(cfg, outreach.sheet, "Asia/Kolkata"));
@@ -949,9 +940,6 @@ describe("send workflow with the real Gmail adapters (mock Gmail server)", () =>
       expect(stillThere).toHaveLength(3);
       expect(stillThere.every((d) => !google.sentDrafts.has(d.id))).toBe(true);
       expect(google.urls.some((u) => /^(DELETE|PUT|PATCH) /.test(u) || /trash|modify/.test(u))).toBe(false);
-      getDraftBacklogGate().invalidate();
-      expect(await getDraftBacklogGate().check()).toMatchObject({ allowed: true, pending: 0 });
-      expect(getDraftBacklogGate().last()).toMatchObject({ parked: 3 });
       expect((await runSendStep(buildRealSendDeps(cfg, outreach.sheet, "Asia/Kolkata"))).parkedChanges).toBe(0); // recorded once, not rewritten every call
     });
 
@@ -1012,119 +1000,74 @@ describe("send workflow with the real Gmail adapters (mock Gmail server)", () =>
   });
 });
 
-// ---- Draft backlog protection with the REAL Gmail adapters: drafts.list is paged, counted per member, and fails closed ----------------
+// ---- NO unsent-draft cap, with the REAL Gmail adapters ----------------
 
 /** n unsent JobSync-generated drafts spread over the three members (or all in `only`'s): really in their (mock) Gmail Drafts folder AND recorded in the draft ledger. */
 async function seedPending(n: number, detail = "", only?: (typeof MEMBERS)[number]) {
   const base = google.drafts.length;
+  const rows: string[][] = [];
+  const now = new Date().toISOString();
   for (let i = 0; i < n; i++) {
     const member = only ?? MEMBERS[i % 3];
     const id = `draft-${google.drafts.length + 1}`;
     google.drafts.push({ mailbox: member, id, subject: "seed", to: `seed${i}@seed.example`, body: "seed", raw: "", files: [] });
-    await recordDraft({ draftKey: `contact:seed${base + i}:${member}`, memberId: member, itemType: "contact", itemId: `seed${base + i}`, gmailDraftId: id, status: "created", createdAt: new Date().toISOString(), detail });
+    // Written straight into the (fake) NF_Drafts tab in one go: thousands of unsent drafts in the ledger AND in the mock Gmail, without one write per draft.
+    rows.push([`contact:seed${base + i}:${member}`, member, "contact", `seed${base + i}`, id, "created", now, detail, "", ""]);
   }
+  sheets.tabs.get("NF_Drafts")!.push(...rows);
+  invalidateTableCache();
 }
 
-describe("draft backlog gate with the real Gmail adapters (mock Gmail server)", () => {
+describe("NO unsent-draft cap: drafting never depends on how many drafts already wait in a member's Gmail (real Gmail adapters, mock Gmail server)", () => {
   const NEW = { ...FORM, name: "Pat Newman", email: "pat@newco.example", company: "NewCo", companyUrl: "https://newco.com" };
   const postsToDrafts = () => google.urls.filter((u) => u === "POST https://gmail.googleapis.com/gmail/v1/users/me/drafts");
-  const listCalls = () => google.urls.filter((u) => u.startsWith("GET https://gmail.googleapis.com/gmail/v1/users/me/drafts?maxResults=500"));
+  const listCalls = () => google.urls.filter((u) => u.startsWith("GET https://gmail.googleapis.com/gmail/v1/users/me/drafts?"));
 
-  it("99 pending drafts in Gmail: new drafting proceeds (the whole three-member fan-out)", async () => {
-    await seedPending(99);
+  for (const waiting of [99, 100, 101, 150, 500, 1200]) {
+    for (const member of MEMBERS) {
+      it(`${waiting} unsent drafts already in ${member.toUpperCase()}'s Gmail: the new Connection is still drafted for ALL three members`, async () => {
+        await seedPending(waiting, "", member);
+        const c = await add("anni", NEW);
+        const r = await work();
+        expect(r).toMatchObject({ checked: 1, created: 3 });
+        expect(postsToDrafts()).toHaveLength(3);
+        expect(ledger().filter((x) => x[3] === c.connectionId && x[5] === "created").map((x) => x[1]).sort()).toEqual(["anni", "lukky", "rishii"]);
+      });
+    }
+  }
+
+  it("100, 150 and 500+ unsent drafts in EVERY member's Gmail at once: drafting still proceeds for everyone", async () => {
+    await seedPending(300 + 150 * 3 + 1500); // spreads far past 100 per member
+    const c = await add("lukky", NEW);
+    expect(await work()).toMatchObject({ checked: 1, created: 3 });
+    expect(ledger().filter((x) => x[3] === c.connectionId && x[5] === "created")).toHaveLength(3);
+  });
+
+  it("drafting makes NO drafts.list call and does not depend on one: a Drafts folder that cannot be listed (500) or is huge changes nothing", async () => {
+    google.state.failList.add("lukky");
+    google.state.failList.add("anni");
+    google.state.handwritten = { anni: 10_100, lukky: 0, rishii: 0 }; // would have been "too large to count" before
     const c = await add("anni", NEW);
     const r = await work();
     expect(r).toMatchObject({ checked: 1, created: 3 });
-    expect(r.paused).toBeUndefined();
+    expect(listCalls()).toHaveLength(0); // the drafting path never reads the Drafts folder
+    expect(ledger().filter((x) => x[3] === c.connectionId && x[5] === "created")).toHaveLength(3);
+  });
+
+  it("duplicate protection is kept: the same Connection is never drafted twice for a member, however many unsent drafts exist", async () => {
+    await seedPending(600);
+    const c = await add("anni", NEW);
+    await work();
+    await work();
+    await work();
     expect(postsToDrafts()).toHaveLength(3);
-    expect(ledger().filter((x) => x[3] === c.connectionId && x[5] === "created")).toHaveLength(3);
+    expect(ledger().filter((x) => x[3] === c.connectionId)).toHaveLength(3);
   });
 
-  it("100 pending drafts in ONE member's Gmail: only THAT member's drafting pauses (nothing composed, created or recorded for them); the other two get theirs", async () => {
-    await seedPending(100, "", "anni");
-    const c = await add("lukky", NEW);
-    const r = await work();
-    expect(r).toMatchObject({ checked: 1, created: 2 });
-    expect(r.paused).toMatch(/drafting paused for anni: 100 unsent drafts are waiting in anni's Gmail/);
-    expect(postsToDrafts()).toHaveLength(2);
-    expect(ledger().filter((x) => x[3] === c.connectionId).map((x) => x[1]).sort()).toEqual(["lukky", "rishii"]);
-  });
-
-  it("100 pending drafts in EVERY member's Gmail: all new drafting pauses (nothing composed, no Gmail draft created, nothing recorded)", async () => {
-    await seedPending(300);
-    const c = await add("anni", NEW);
-    const r = await work();
-    expect(r).toMatchObject({ checked: 0, created: 0 });
-    expect(r.paused).toMatch(/drafting paused for anni: 100 unsent/);
-    expect(postsToDrafts()).toHaveLength(0);
-    expect(ledger().filter((x) => x[3] === c.connectionId)).toHaveLength(0);
-  });
-
-  it("a combined 297 (99 in each member's Gmail) pauses nobody: the limit is per Gmail account", async () => {
-    await seedPending(297);
+  it("both workers are uncapped: the Network Finder cron's draft step and the Outreach cycle's draft step share the same rule", async () => {
+    await seedPending(900);
     await add("anni", NEW);
-    expect(await work()).toMatchObject({ created: 3 });
-  });
-
-  it("the count is of REAL Gmail drafts: ledger rows whose draft is gone from Gmail (sent or deleted) do not count", async () => {
-    await seedPending(120);
-    for (const d of google.drafts.slice(0, 30)) google.sentDrafts.add(d.id); // 30 were sent / deleted in Gmail: the ledger still says "created"
-    await add("anni", NEW);
-    const r = await work(); // 90 really pending
-    expect(r).toMatchObject({ created: 3 });
-  });
-
-  it("drafts the members wrote by hand, however many, are not counted (only JobSync-generated drafts are)", async () => {
-    await seedPending(10);
-    google.state.handwritten = { anni: 1300, lukky: 700, rishii: 400 }; // 3 pages for anni: the list is paged, not truncated
-    await add("anni", NEW);
-    const r = await work();
-    expect(r).toMatchObject({ created: 3 });
-    expect(listCalls().length).toBeGreaterThanOrEqual(3 + 2 + 1); // anni 3 pages, lukky 2 pages, rishii 1 page (counted at least once)
-  });
-
-  it("a pending draft is found on a LATER page of a large Drafts folder (pagination is followed to the end)", async () => {
-    google.state.handwritten = { anni: 1400, lukky: 0, rishii: 0 };
-    await seedPending(100, "", "anni"); // the JobSync drafts come after the 1,400 hand-written ones in listing order
-    await add("anni", NEW);
-    expect((await work()).paused).toMatch(/drafting paused for anni: 100 unsent/);
-  });
-
-  it("FAIL CLOSED per member: if Lukky's Drafts folder cannot be listed, HIS drafting pauses (and resumes as soon as Gmail answers again); Anni and Rishii are unaffected", async () => {
-    google.state.failList.add("lukky");
-    const c = await add("anni", NEW);
-    const r = await work();
-    expect(r.paused).toMatch(/lukky's Gmail drafts could not be counted/);
-    expect(postsToDrafts()).toHaveLength(2);
-    expect(ledger().filter((x) => x[3] === c.connectionId).map((x) => x[1]).sort()).toEqual(["anni", "rishii"]);
-    google.state.failList.clear();
-    getDraftBacklogGate().invalidate(); // (a failed count is also retried by itself after a few seconds)
-    expect(await work()).toMatchObject({ created: 1 });
-    expect(ledger().filter((x) => x[3] === c.connectionId && x[5] === "created")).toHaveLength(3);
-  });
-
-  it("FAIL CLOSED: a Drafts folder too large to count reliably pauses drafting instead of guessing", async () => {
-    google.state.handwritten = { anni: 10_100, lukky: 0, rishii: 0 }; // more than 20 pages of 500
-    await add("anni", NEW);
-    const r = await work();
-    expect(r.paused).toMatch(/too many drafts to count/);
-    expect(postsToDrafts()).toHaveLength(2); // Anni's own folder fails closed; Lukky and Rishii are unaffected
-  });
-
-  it("the count is per member: one Connection with three drafts is three pending drafts, tracked separately", async () => {
-    await seedPending(6);
-    const gate = getDraftBacklogGate();
-    gate.invalidate();
-    await gate.check();
-    expect(gate.last()).toMatchObject({ status: "ok", pending: 6, byMember: { anni: 2, lukky: 2, rishii: 2 } });
-  });
-
-  it("both workers are gated: the Network Finder cron's draft step and the Outreach cycle's draft step share the rule", async () => {
-    await seedPending(300);
-    await add("anni", NEW);
-    // the Network Finder cron calls runPendingDrafts(deps, { limit: 2 }); the Outreach cycle calls it with its own limit: same function, same gate
-    expect((await runPendingDrafts(workerDeps(), { limit: 2 })).paused).toBeDefined();
-    expect((await runPendingDrafts(workerDeps(), { limit: 10 })).paused).toBeDefined();
-    expect(postsToDrafts()).toHaveLength(0);
+    expect(await runPendingDrafts(workerDeps(), { limit: 2 })).toMatchObject({ checked: 1, created: 3 });
+    expect(postsToDrafts()).toHaveLength(3);
   });
 });

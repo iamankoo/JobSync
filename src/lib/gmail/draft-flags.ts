@@ -6,7 +6,7 @@
  *                        resume, content check failed ...) and recorded why. The draft itself is NEVER touched in Gmail.
  *
  * A review/parked draft stays in the member's Gmail exactly as it is and is never discarded, but it is not part of the ELIGIBLE backlog that
- * the draft-backlog gate counts (otherwise drafts that need a person could pause new drafting forever). It is counted and reported separately.
+ * the send step works through. It is reported separately.
  */
 export const PARKED_PREFIX = "parked:";
 const REVIEW_PREFIX = "review:";

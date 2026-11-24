@@ -26,7 +26,7 @@ export interface OutreachConfig {
   manualSince: string;
   /**
    * SEND-FIRST MODE. While this many (or more) real, eligible JobSync drafts are saved in the members' Gmail, a cycle does NOTHING but send: no manual-
-   * Connection registration, no adoption of old drafts, no import, no drafting. 0 = off. Default 50. (The separate 100-draft rule that pauses drafting is unchanged.)
+   * Connection registration, no adoption of old drafts, no import, no drafting. 0 = off. Default 50. (Drafting has no unsent-draft cap.)
    */
   sendFirstAt: number;
   /**

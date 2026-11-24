@@ -1,6 +1,6 @@
 /**
  * An EMPTY Drafts folder: Gmail answers drafts.list with HTTP 204 and no body (seen live for Lukky on 12 Nov 2026). That is a complete, empty listing. The
- * listing code used to read it as "unreadable", which made the 100-draft gate fail closed and kept the "not in Gmail Drafts" pre-filter from ever engaging.
+ * listing code used to read it as "unreadable", which kept the "not in Gmail Drafts" pre-filter from ever engaging.
  * Mock fetch only; `accessFor` is mocked. No network.
  */
 import { describe, expect, it, vi } from "vitest";
@@ -13,13 +13,13 @@ vi.mock("@/lib/gmail/drafts", () => ({
 }));
 vi.mock("@/lib/gmail/store", () => ({ readDraftLedger: vi.fn(async () => new Map()) }));
 
-import { countPendingGmailDrafts, createDraftPresence, realBacklogPorts } from "@/lib/gmail/draft-backlog";
+import { createDraftPresence, realDraftLister } from "@/lib/gmail/draft-backlog";
 
 const res = (status: number, body?: unknown) => (status === 204 ? new Response(null, { status }) : new Response(JSON.stringify(body ?? {}), { status, headers: { "content-type": "application/json" } }));
 const ports = (...answers: Response[]) => {
   const queue = [...answers];
   const f = vi.fn(async () => queue.shift() ?? res(500)) as unknown as typeof fetch;
-  return { p: realBacklogPorts(f), f };
+  return { p: realDraftLister(f), f };
 };
 
 describe("drafts.list for an empty Drafts folder", () => {
@@ -40,24 +40,12 @@ describe("drafts.list for an empty Drafts folder", () => {
       const { p } = ports(answer);
       expect((await p.gmailDraftIds("lukky")).status).toBe("unavailable");
     }
-    const boom = realBacklogPorts((async () => { throw new Error("net"); }) as unknown as typeof fetch);
+    const boom = realDraftLister((async () => { throw new Error("net"); }) as unknown as typeof fetch);
     expect((await boom.gmailDraftIds("lukky")).status).toBe("unavailable");
   });
 });
 
 describe("what that fixes", () => {
-  it("the backlog count no longer goes 'unknown' (fail closed) because one member's folder is empty", async () => {
-    const lists = { anni: new Set(["a1", "a2"]), lukky: new Set<string>(), rishii: new Set(["r1"]) };
-    const count = await countPendingGmailDrafts({
-      ledgerPending: async () => [
-        { memberId: "anni", gmailDraftId: "a1", detail: "" }, { memberId: "anni", gmailDraftId: "a2", detail: "" },
-        { memberId: "lukky", gmailDraftId: "l1", detail: "" }, { memberId: "lukky", gmailDraftId: "l2", detail: "" }, // stale: Lukky's folder is empty
-        { memberId: "rishii", gmailDraftId: "r1", detail: "" },
-      ],
-      gmailDraftIds: async (m) => ({ status: "ok", ids: lists[m] }),
-    });
-    expect(count).toEqual({ status: "ok", pending: 3, byMember: { anni: 2, lukky: 0, rishii: 1 }, parked: 0, parkedByMember: { anni: 0, lukky: 0, rishii: 0 }, unknown: {} });
-  });
   it("the presence pre-filter now says 'absent' for every ledger draft of a member whose folder is empty", async () => {
     const { p } = ports(res(204));
     const presence = createDraftPresence({ list: (m) => p.gmailDraftIds(m) });

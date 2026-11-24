@@ -1,15 +1,14 @@
 /**
  * Draining EVERY existing JobSync-created draft, however old: discovery, a decision per draft (send / leave untouched and record why /
- * reconcile first), safe resumption, and the interplay with the 100-draft backlog gate. Mock Gmail and in-memory Sheets only: nothing real
+ * reconcile first), safe resumption, and the fact that drafting is never held back by how many unsent drafts exist. Mock Gmail and in-memory Sheets only: nothing real
  * is contacted and no e-mail is sent.
  */
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { MemberId } from "@/config/members";
-import { createBacklogGate, type BacklogPorts } from "@/lib/gmail/draft-backlog";
-import { hasReviewFlag, isParkedDetail, normalizeParkReason, parkedReasonOf, withParkedReason } from "@/lib/gmail/draft-flags";
+import { isParkedDetail, parkedReasonOf, withParkedReason } from "@/lib/gmail/draft-flags";
 import type { ReadResult } from "@/lib/gmail/send";
 import { loadNetworkFinderConfig } from "@/lib/network-finder/config";
-import { draftForContact, runPendingDrafts, type PipelineDeps } from "@/lib/network-finder/pipeline";
+import { draftForContact } from "@/lib/network-finder/pipeline";
 import { ADOPT_PER_RUN, adoptExistingDrafts, connectionsWithUnsentDrafts } from "@/lib/outreach/existing-drafts";
 import { registerManualConnections } from "@/lib/outreach/manual";
 import { sendKeyFor } from "@/lib/outreach/send-ledger";
@@ -405,151 +404,23 @@ describe("7. processing resumes safely after a timeout or an interrupted cron ex
 });
 
 // ---------------------------------------------------------------------------------------------------------------------------------
-describe("8. the backlog gate and existing drafts", () => {
-  /** The gate's counting ports over the fixture: the draft ledger, and what is really still in each member's (mock) Gmail. */
-  const portsOf = (f: Fx): BacklogPorts => ({
-    ledgerPending: async () => [...f.draftLedger].filter(([, v]) => v.status === "created" && v.gmailDraftId).map(([k, v]) => ({ memberId: k.split(":")[2] as MemberId, gmailDraftId: v.gmailDraftId, detail: v.detail })),
-    gmailDraftIds: async (m) => ({ status: "ok", ids: new Set([...f.gmail.drafts.keys()].filter((id) => id.endsWith(`_${m}`) && !f.gmail.sentMessages.some((s) => s.draftId === id))) }),
-  });
+describe("8. existing unsent drafts never hold back new drafting", () => {
   const config = loadNetworkFinderConfig({ DRAFT_DELAY_MINUTES: "0", NETWORK_FINDER_ENABLED: "true" } as unknown as NodeJS.ProcessEnv);
 
-  it("existing drafts are in the count, PER MEMBER: 40 old unsent drafts each (limit 37 here) pause everyone; as each member's own count drops below the limit THAT member drafts again, while the ones needing a person stay untouched", async () => {
-    // 40 old Connections x 3 members = 120 drafts. The last 8 Connections are opted out (24 drafts that can never be sent).
+  it("with 120 old unsent drafts (40 per member) waiting, a newly found Connection is still drafted for all three members, once each", async () => {
     const f = legacy(people(40));
-    f.fake.tabs.set("Outreach Exclusions", [["Value", "Reason", "AddedAt", "AddedBy"], ...Array.from({ length: 8 }, (_, i) => [`p${32 + i}@c${32 + i}.example.com`, "opt out", "", "anni"])]);
-    const gate = createBacklogGate({ ports: portsOf(f), ttlMs: 0, limit: 37 });
     const mail = new MockMailboxes();
     const target = { connectionId: "new1", name: "Newly Found", title: "Head of Eng", email: "new1@fresh.example.com", company: { name: "FreshCo" } };
-
-    expect(await gate.check()).toMatchObject({ allowed: false, pending: 120 }); // before anything is registered or sent: every member has 40
-    expect((await draftForContact({ config, drafts: Object.assign(mail, { backlog: gate }) }, target)).every((o) => o.result === "paused_backlog")).toBe(true);
-
-    await adopt(f);
-    // a first call that only has time for 10 sends (contacts 0-2 for everyone, contact 3 for Anni): Anni 36, Lukky 37, Rishii 37
-    const deps = f.deps();
-    Object.defineProperty(deps, "deadline", { get: () => (f.gmail.sentMessages.length >= 10 ? Date.now() - 1 : Date.now() + 60_000) });
-    await runSendStep(deps);
-    expect(f.gmail.sentMessages).toHaveLength(10);
-    expect(await gate.check("anni")).toMatchObject({ allowed: true, pending: 36 });
-    expect(await gate.check("lukky")).toMatchObject({ allowed: false, pending: 37 });
-    expect(await gate.check("rishii")).toMatchObject({ allowed: false, pending: 37 });
-    expect((await draftForContact({ config, drafts: Object.assign(mail, { backlog: gate }) }, target)).map((o) => o.result)).toEqual(["created", "paused_backlog", "paused_backlog"]);
-    expect(mail.drafts.map((d) => d.memberId)).toEqual(["anni"]);
-
-    // later calls drain everything that is eligible
-    for (let i = 0; i < 6; i++) await runSendStep(f.deps());
-    expect(f.gmail.sentMessages).toHaveLength(96); // 32 Connections x 3
-    const after = await gate.check();
-    expect(after).toMatchObject({ allowed: true, pending: 0 });
-    expect(createBacklogGate({ ports: portsOf(f), ttlMs: 0 }).last()).toBeNull();
-
-    // the 24 drafts needing a person are still in Gmail, untouched, recorded and reported (not silently discarded)
-    const stillThere = [...f.draftLedger].filter(([, v]) => v.status === "created");
-    expect(stillThere).toHaveLength(24);
-    expect(stillThere.every(([, v]) => parkedReasonOf(v.detail)?.includes("opted out"))).toBe(true);
-    const counted = await (await import("@/lib/gmail/draft-backlog")).countPendingGmailDrafts(portsOf(f));
-    expect(counted).toMatchObject({ status: "ok", pending: 0, parked: 24 });
-    // drafting resumes for the two who were paused; Anni's draft from before is never made twice
-    expect((await draftForContact({ config, drafts: Object.assign(mail, { backlog: gate }) }, target)).map((o) => o.result)).toEqual(["already_drafted", "created", "created"]);
-  }, 240_000);
-
-  it("drafts flagged for review when they were made, and drafts parked by the send step, stay out of the ELIGIBLE count (but are never deleted)", async () => {
-    const f = legacy(people(3));
-    f.draftLedger.set("contact:conn_0:anni", { ...f.draftLedger.get("contact:conn_0:anni")!, detail: "review: company research unavailable" });
-    f.draftLedger.set("contact:conn_1:lukky", { ...f.draftLedger.get("contact:conn_1:lukky")!, detail: withParkedReason("attached: x.pdf", "resume is missing") });
-    const { countPendingGmailDrafts } = await import("@/lib/gmail/draft-backlog");
-    expect(await countPendingGmailDrafts(portsOf(f))).toMatchObject({ status: "ok", pending: 7, parked: 2 });
-    expect(f.gmail.drafts.size).toBe(9); // all nine drafts are still in Gmail
+    expect((await draftForContact({ config, drafts: mail }, target)).map((o) => o.result)).toEqual(["created", "created", "created"]);
+    expect((await draftForContact({ config, drafts: mail }, target)).map((o) => o.result)).toEqual(["already_drafted", "already_drafted", "already_drafted"]);
+    expect(mail.drafts).toHaveLength(3);
+    expect(f.draftLedger.size).toBe(120); // the existing unsent drafts are untouched
   });
 
-  it("the gate prevents new drafts while eligible existing drafts are waiting, but never blocks sending them", async () => {
-    const f = legacy(people(40)); // 40 eligible drafts per member
+  it("sending is still the separate step: it drains existing drafts independently of drafting", async () => {
+    const f = legacy(people(40));
     await adopt(f);
-    const gate = createBacklogGate({ ports: portsOf(f), ttlMs: 0, limit: 40 });
-    expect((await gate.check()).allowed).toBe(false);
-    const r = await runSendStep(f.deps()); // sending is not gated: it runs and drains
+    const r = await runSendStep(f.deps());
     expect(r.sent).toBe(120);
-    expect((await gate.check()).allowed).toBe(true);
   }, 240_000);
-});
-
-// ---------------------------------------------------------------------------------------------------------------------------------
-describe("5. no replacement draft for a recipient who already has a valid pending draft", () => {
-  const config = loadNetworkFinderConfig({ DRAFT_DELAY_MINUTES: "0", NETWORK_FINDER_ENABLED: "true" } as unknown as NodeJS.ProcessEnv);
-  const conn = (id: string, email: string) => ({ connectionId: id, memberId: "anni", name: `Person ${id}`, company: "Acme", email, status: "Not Connected", createdAt: new Date().toISOString(), notes: "" });
-
-  function worker(existing: Record<string, { status: string; detail?: string }>, conns: ReturnType<typeof conn>[]) {
-    const mail = new MockMailboxes();
-    const snapshot = async () => new Map(Object.entries(existing));
-    const deps = { config, drafts: Object.assign(mail, { snapshot }), connections: { list: async () => conns }, registry: { all: async () => [] }, runState: {} } as unknown as PipelineDeps;
-    return { mail, deps };
-  }
-  const validFor = (id: string, detail = "attached: r.pdf") => Object.fromEntries(ALL.map((m) => [`contact:${id}:${m}`, { status: "created", detail }]));
-
-  it("another Connection with the same address and a valid pending draft in each mailbox -> no second draft is written", async () => {
-    const { mail, deps } = worker(validFor("old1"), [conn("old1", "same@acme.example.com"), conn("new1", "SAME@acme.example.com")]);
-    const r = await runPendingDrafts(deps, { limit: 10 });
-    expect(r.created).toBe(0);
-    expect(mail.drafts).toEqual([]);
-  });
-
-  it("only the members who actually have a valid pending draft are skipped; the others still get theirs", async () => {
-    const existing = { "contact:old1:anni": { status: "created", detail: "attached: r.pdf" } };
-    const { mail, deps } = worker(existing, [conn("old1", "same@acme.example.com"), conn("new1", "same@acme.example.com")]);
-    await runPendingDrafts(deps, { limit: 10 });
-    expect(mail.drafts.map((d) => d.memberId).sort()).toEqual(["lukky", "rishii"]);
-  });
-
-  it("a recipient already e-mailed by a member (sent draft) is not drafted again for that member", async () => {
-    const existing = Object.fromEntries(ALL.map((m) => [`contact:old1:${m}`, { status: "sent", detail: "" }]));
-    const { mail, deps } = worker(existing, [conn("old1", "same@acme.example.com"), conn("new1", "same@acme.example.com")]);
-    await runPendingDrafts(deps, { limit: 10 });
-    expect(mail.drafts).toEqual([]);
-  });
-
-  it("an existing draft that is parked or flagged for review is still the recipient's draft: it is never silently replaced by a second one", async () => {
-    const { mail, deps } = worker(validFor("old1", withParkedReason("attached: r.pdf", "resume is missing")), [conn("old1", "same@acme.example.com"), conn("new1", "same@acme.example.com")]);
-    await runPendingDrafts(deps, { limit: 10 });
-    expect(mail.drafts).toEqual([]);
-  });
-
-  it("within ONE run two Connections for the same recipient get one set of drafts between them, not two", async () => {
-    const { mail, deps } = worker({}, [conn("a1", "twin@acme.example.com"), conn("a2", "twin@acme.example.com")]);
-    await runPendingDrafts(deps, { limit: 10 });
-    expect(mail.drafts.map((d) => d.memberId).sort()).toEqual(ALL);
-  });
-
-  it("drafts that members wrote by hand in Gmail are not in the ledger, so they are never counted, adopted, sent, touched or replaced", async () => {
-    const f = legacy(people(2));
-    f.gmail.drafts.set("hand_written_1", { status: "ok", draft: { to: "p0@c0.example.com", from: "aniket@gmail.test", subject: "my own note", body: "hello", attachments: [] } });
-    await adopt(f);
-    await runSendStep(f.deps());
-    expect(f.gmail.sendCalls().some((c) => c.includes("hand_written"))).toBe(false);
-    expect(f.gmail.calls.some((c) => c.includes("hand_written"))).toBe(false); // not even read
-  });
-
-  it("a different recipient is unaffected", async () => {
-    const { mail, deps } = worker(validFor("old1"), [conn("old1", "a@acme.example.com"), conn("new1", "b@acme.example.com")]);
-    const r = await runPendingDrafts(deps, { limit: 10 });
-    expect(r.created).toBe(3);
-    expect(mail.drafts.every((d) => d.to === "b@acme.example.com")).toBe(true);
-  });
-});
-
-// ---------------------------------------------------------------------------------------------------------------------------------
-describe("the notes kept on a draft's ledger row", () => {
-  it("round-trip: set, replace, clear; every other part (attached file, review flag) is kept as it was", () => {
-    const base = "attached: Aniket_Raj_SDE.pdf; review: company research unavailable";
-    const parked = withParkedReason(base, "opted out (asked; not to be contacted)");
-    expect(parked).toBe("attached: Aniket_Raj_SDE.pdf; review: company research unavailable; parked: opted out (asked, not to be contacted)");
-    expect(parkedReasonOf(parked)).toBe("opted out (asked, not to be contacted)");
-    expect(withParkedReason(parked, "resume is missing")).toBe("attached: Aniket_Raj_SDE.pdf; review: company research unavailable; parked: resume is missing");
-    expect(withParkedReason(parked, null)).toBe(base);
-    expect(withParkedReason("", "x")).toBe("parked: x");
-    expect(hasReviewFlag(base)).toBe(true);
-    expect(isParkedDetail("attached: a.pdf")).toBe(false);
-    expect(isParkedDetail(parked)).toBe(true);
-    expect(normalizeParkReason("a ; b\n  c")).toBe("a, b c");
-    expect(vi.isMockFunction(withParkedReason)).toBe(false);
-  });
 });

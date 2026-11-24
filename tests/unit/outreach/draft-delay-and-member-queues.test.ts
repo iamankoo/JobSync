@@ -2,12 +2,11 @@
  * The ten-minute drafting delay and the per-member queues (mock Gmail, in-memory ledger; nothing is sent).
  *  - A new manual OR imported Connection gets no draft at once: its three member drafts become eligible DRAFT_DELAY_MS after its saved CreatedAt.
  *    The delay is derived from the Connection row itself (durable), so a restarted runner or a later cron call sees exactly the same thing.
- *  - Repeated runs never create a second draft; a delayed Connection never blocks older eligible ones, and one member's full backlog never
- *    blocks the other members.
+ *  - Repeated runs never create a second draft; a delayed Connection never blocks older eligible ones, and no number of unsent
+ *    drafts in a member's Gmail ever stops drafting.
  */
 import { describe, expect, it } from "vitest";
 import type { MemberId } from "@/config/members";
-import { createBacklogGate, type PendingLedgerDraft } from "@/lib/gmail/draft-backlog";
 import { loadNetworkFinderConfig } from "@/lib/network-finder/config";
 import { DRAFT_DELAY_MS, runPendingDrafts, type PipelineDeps } from "@/lib/network-finder/pipeline";
 import { MockMailboxes } from "../../helpers/network-finder-mocks";
@@ -20,12 +19,12 @@ const conn = (id: string, createdAtMs: number, extra: Record<string, unknown> = 
   createdAt: new Date(createdAtMs).toISOString(), notes: "", ...extra,
 });
 
-function worker(list: ReturnType<typeof conn>[], clock: { t: number }, opts: { env?: Record<string, string>; backlog?: ReturnType<typeof createBacklogGate>; limit?: number } = {}) {
+function worker(list: ReturnType<typeof conn>[], clock: { t: number }, opts: { env?: Record<string, string>; limit?: number } = {}) {
   const mail = new MockMailboxes();
   const config = loadNetworkFinderConfig({ NETWORK_FINDER_ENABLED: "true", ...(opts.env ?? {}) } as unknown as NodeJS.ProcessEnv);
   const deps = {
     config,
-    drafts: Object.assign(mail, opts.backlog ? { backlog: opts.backlog } : {}),
+    drafts: mail,
     connections: { list: async () => list },
     registry: { all: async () => [] },
     runState: {},
@@ -119,36 +118,15 @@ describe("ten-minute drafting delay", () => {
   });
 });
 
-describe("per-member queues: one member's 100 drafts never stop the others", () => {
-  const ledger = (member: MemberId, n: number): PendingLedgerDraft[] => Array.from({ length: n }, (_, i) => ({ memberId: member, gmailDraftId: `${member}-${i}`, detail: "" }));
-
-  it("Anni 100, Lukky 40, Rishii 100 -> new Connections are drafted for Lukky only; Anni and Rishii resume once below 100", async () => {
-    const live: Record<MemberId, PendingLedgerDraft[]> = { anni: ledger("anni", 100), lukky: ledger("lukky", 40), rishii: ledger("rishii", 100) };
-    const gate = createBacklogGate({
-      ports: {
-        ledgerPending: async () => [...live.anni, ...live.lukky, ...live.rishii],
-        gmailDraftIds: async (m) => ({ status: "ok", ids: new Set(live[m].map((d) => d.gmailDraftId)) }),
-      },
-      ttlMs: 0,
-    });
+describe("no unsent-draft cap: how many drafts already wait in a member's Gmail never stops anyone's drafting", () => {
+  it("every Connection is drafted for all three members, once each, whatever each mailbox already holds", async () => {
     const clock = { t: T0 + 20 * MIN };
-    const w = worker([conn("a", T0), conn("b", T0 + MIN)], clock, { backlog: gate });
+    const w = worker([conn("a", T0), conn("b", T0 + MIN)], clock);
     const first = await w.run();
-    expect(first.created).toBe(2);
-    expect(first.paused).toMatch(/anni/);
-    expect(first.paused).toMatch(/rishii/);
-    expect(w.mail.drafts.every((d) => d.memberId === "lukky")).toBe(true);
-
-    // Anni's backlog is sent down to 99 (Rishii is still full): Anni's drafts of both Connections follow, Lukky's are not repeated
-    live.anni = live.anni.slice(0, 97);
-    await w.run();
-    expect(w.mail.drafts.filter((d) => d.memberId === "anni")).toHaveLength(2);
-    expect(w.mail.drafts.filter((d) => d.memberId === "lukky")).toHaveLength(2);
-    expect(w.mail.drafts.filter((d) => d.memberId === "rishii")).toHaveLength(0);
-
-    live.rishii = [];
-    await w.run();
-    expect(w.mail.drafts.filter((d) => d.memberId === "rishii")).toHaveLength(2);
-    expect(w.mail.drafts).toHaveLength(6); // each member exactly one draft per Connection
+    expect(first.created).toBe(6);
+    expect(first).not.toHaveProperty("paused");
+    for (const m of ["anni", "lukky", "rishii"] as MemberId[]) expect(w.mail.drafts.filter((d) => d.memberId === m)).toHaveLength(2);
+    await w.run(); // a repeated run creates nothing more
+    expect(w.mail.drafts).toHaveLength(6);
   });
 });

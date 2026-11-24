@@ -10,7 +10,7 @@ import { createConnection } from "@/lib/google-sheets/connections-service";
 import { readConnectionsLocated } from "@/lib/google-sheets/repositories";
 import { isGmailConnected } from "@/lib/gmail/drafts";
 import { readDraftLedger, recordDraft, readGmailAccounts } from "@/lib/gmail/store";
-import { getDraftBacklogGate, getDraftPresence } from "@/lib/gmail/draft-backlog";
+import { getDraftPresence } from "@/lib/gmail/draft-backlog";
 import { withParkedReason } from "@/lib/gmail/draft-flags";
 import { inspectDraftFor, reconcileDraftSend, readDraftFor, sendDraftFor } from "@/lib/gmail/send";
 import { existingResumes } from "@/lib/network-finder/gateways";
@@ -38,7 +38,7 @@ import { SENDING_ENABLED, type DailyCounters } from "./types";
 export const OUTREACH_LOCK_TTL_MS = 150_000;
 /** Contacts that need a person (review / blocked / recorded as unsendable) are re-checked about every 30 minutes (every 15th call), not on every call (see SendDeps.reviewRecheckEvery). */
 export const REVIEW_RECHECK_EVERY = 15;
-/** How long (from the start of the call) the send step may START new sends: the usual slice, and the longer one while drafting is paused by the backlog gate. */
+/** How long (from the start of the call) the send step may START new sends: the usual slice. */
 export const SEND_SLICE_MS = 10_000;
 /** Bookkeeping that registers/parks old drafts runs BEFORE sending: it gets a small slice and batch so it can never use the Sheets quota sending needs. */
 export const ADOPT_SLICE_MS = 6_000;
@@ -62,11 +62,11 @@ export interface CycleDeps {
   ledger(): Promise<ReadonlyMap<string, LedgerEntry>>;
   connected(): Promise<MemberId[]>;
   /** The existing drafting worker (same one the Network Finder cron runs). Absent = skip drafting this call. */
-  draft?: (limit: number) => Promise<{ checked: number; created: number; remaining: number; paused?: string } | "busy">;
+  draft?: (limit: number) => Promise<{ checked: number; created: number; remaining: number } | "busy">;
   /** The send step. Only ever called when `gate` is true; the real wiring does not even construct it while the gate is closed. `sendFirst`: use the long slice. */
   send?: (opts?: { sendFirst?: boolean }) => Promise<SendRunResult>;
   /**
-   * How many real, eligible JobSync drafts are saved in the members' Gmail right now (the backlog gate's count), or null when it cannot be counted.
+   * How many real, eligible JobSync drafts are saved in the members' Gmail, or null when it cannot be counted. Not wired in production (sending is disabled).
    * At or above `config.sendFirstAt` the cycle runs in send-first mode. null never switches the mode on.
    */
   savedDrafts?: () => Promise<number | null>;
@@ -96,8 +96,7 @@ export interface CycleResult {
   /** Unsent JobSync drafts of Connections that had no tracking row yet (any age), brought into the send workflow. */
   existing?: AdoptResult;
   import?: ImportResult;
-  /** `paused`: the draft-backlog gate stopped new drafting (reason; counts only). */
-  drafts?: { checked: number; created: number; remaining: number; paused?: string } | "busy" | "skipped";
+  drafts?: { checked: number; created: number; remaining: number } | "busy" | "skipped";
   send?: SendRunResult;
   announced?: { connections: number; sentBlocks: number };
   /** Members whose Gmail authorisation has lapsed / is about to, and how many private alerts were sent in this call. */
@@ -240,7 +239,7 @@ export function buildRealSendDeps(config: OutreachConfig, sheet: OutreachSheet, 
       reconcile: (m, id, thread, sinceMs) => reconcileDraftSend(m, id, thread, undefined, sinceMs),
       inspect: (m, id, thread) => inspectDraftFor(m, id, thread),
     },
-    // The cached drafts.list (the same call the backlog gate makes): ledger drafts that are no longer in Gmail are skipped without a Gmail call or a claim.
+    // The cached drafts.list (send step only; drafting never reads it): ledger drafts that are no longer in Gmail are skipped without a Gmail call or a claim.
     presence: getDraftPresence(),
     resumes: existingResumes,
     connections: {
@@ -277,7 +276,6 @@ export function buildRealCycleDeps(config: OutreachConfig = loadOutreachConfig()
   const sheet = openOutreachSheet(config);
   const timezone = resolveTimezone(env.APP_TIMEZONE);
   const gate: boolean = SENDING_ENABLED;
-  const backlog = getDraftBacklogGate();
   return {
     config,
     sheet,
@@ -287,28 +285,11 @@ export function buildRealCycleDeps(config: OutreachConfig = loadOutreachConfig()
     ...(gate
       ? {
           send: async (opts) => {
-            // Backlog priority: while drafting is paused (100+ unsent drafts in Gmail, or the count is unavailable) there is nothing else to spend the
-            // time on, so sending gets a bigger slice of this call. Otherwise it keeps its usual slice and drafting/importing share the rest.
-            const open = (await backlog.check().catch(() => ({ allowed: false }))).allowed;
-            try {
-              return await runSendStep(buildRealSendDeps(config, sheet, timezone, started + (opts?.sendFirst ? SEND_FIRST_SLICE_MS : open ? SEND_SLICE_MS : SEND_SLICE_BACKLOG_MS)));
-            } finally {
-              backlog.invalidate(); // sends just freed drafts: the drafting step must recount, not reuse the count from before
-            }
+            return runSendStep(buildRealSendDeps(config, sheet, timezone, started + (opts?.sendFirst ? SEND_FIRST_SLICE_MS : SEND_SLICE_MS)));
           },
         }
       : {}),
     connections: realConnectionsPort,
-    // The same real-draft count the 100-draft gate uses (cached 30 s), PER MEMBER: the LARGEST one member's count, so send-first starts when one account
-    // reaches the threshold on its own (never because of a combined total). null = could not be counted = send-first stays off.
-    savedDrafts: async () => {
-      await backlog.check().catch(() => undefined);
-      const counted = backlog.last();
-      if (counted?.status !== "ok") return null;
-      const members = MEMBER_IDS.filter((m) => !counted.unknown[m]);
-      // Sending every JobSync draft: the unsendable-by-the-usual-checks ("parked") ones count too, so the mode runs until NO JobSync draft is left in Gmail.
-      return Math.max(0, ...members.map((m) => counted.byMember[m] + (config.sendAllDrafts ? counted.parkedByMember[m] : 0)));
-    },
     gmailHealth: {
       accounts: async () => (await readGmailAccounts()).map((a) => ({ memberId: a.memberId, status: a.status, connectedAt: a.connectedAt })),
       notifyMember: async (member, payload) => {

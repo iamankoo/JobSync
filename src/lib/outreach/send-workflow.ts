@@ -51,7 +51,7 @@ export interface GmailPort {
   inspect(member: MemberId, draftId: string, threadId: string | undefined): Promise<DraftInspection>;
 }
 
-/** Which ledger drafts still exist in the member's Gmail Drafts folder (the cached drafts.list the backlog gate uses). "unknown" never skips anything. */
+/** Which ledger drafts still exist in the member's Gmail Drafts folder (the cached drafts.list). "unknown" never skips anything. */
 export interface DraftPresencePort {
   has(member: MemberId, gmailDraftId: string): Promise<"present" | "absent" | "unknown">;
 }
