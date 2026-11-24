@@ -107,7 +107,7 @@ export async function deleteTabRows(tab: TabKey, rows: number[]): Promise<void> 
   try {
     await getSheetsClient().deleteRows(TABS[tab].name, rows);
   } finally {
-    invalidateTableCache();
+    invalidateTableCache(tab);
   }
 }
 
@@ -162,7 +162,7 @@ export async function updateActivityRow(row: number, activity: Activity): Promis
   try {
     await getSheetsClient().updateValues(rowRange("activity", row), [serializeActivity(activity)]);
   } finally {
-    invalidateTableCache();
+    invalidateTableCache("activity");
   }
 }
 
@@ -170,7 +170,7 @@ export async function appendActivity(activity: Activity): Promise<void> {
   try {
     await getSheetsClient().appendValues(tableRange("activity"), [serializeActivity(activity)]);
   } finally {
-    invalidateTableCache();
+    invalidateTableCache("activity");
   }
 }
 
@@ -228,7 +228,7 @@ export async function appendConnection(c: Connection): Promise<void> {
   try {
     await getSheetsClient().appendValues(tableRange("connections"), [serializeConnection(c)]);
   } finally {
-    invalidateTableCache();
+    invalidateTableCache("connections");
   }
 }
 
@@ -236,7 +236,7 @@ export async function updateConnectionRow(row: number, c: Connection): Promise<v
   try {
     await getSheetsClient().updateValues(rowRange("connections", row), [serializeConnection(c)]);
   } finally {
-    invalidateTableCache();
+    invalidateTableCache("connections");
   }
 }
 
@@ -250,7 +250,7 @@ export async function appendChatMessage(m: ChatMessage): Promise<void> {
   try {
     await getSheetsClient().appendValues(tableRange("chatMessages"), [serializeChatMessage(m)]);
   } finally {
-    invalidateTableCache();
+    invalidateTableCache("chatMessages");
   }
 }
 
@@ -262,7 +262,7 @@ export async function appendChatRead(r: ChatReadRecord): Promise<void> {
   try {
     await getSheetsClient().appendValues(tableRange("chatReads"), [serializeChatRead(r)]);
   } finally {
-    invalidateTableCache();
+    invalidateTableCache("chatReads");
   }
 }
 
@@ -270,7 +270,7 @@ export async function updateChatReadRow(row: number, r: ChatReadRecord): Promise
   try {
     await getSheetsClient().updateValues(rowRange("chatReads", row), [serializeChatRead(r)]);
   } finally {
-    invalidateTableCache();
+    invalidateTableCache("chatReads");
   }
 }
 

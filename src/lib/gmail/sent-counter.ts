@@ -2,7 +2,9 @@ import "server-only";
 import type { MemberId } from "@/config/members";
 import { loadOutreachConfig } from "@/lib/outreach/config";
 import { openOutreachSheet } from "@/lib/outreach/run";
-import { draftListFor, type DraftList } from "./draft-list";
+import { sendLedgerVersion } from "@/lib/outreach/send-ledger-version";
+import { SENDING_ENABLED } from "@/lib/outreach/types";
+import { buildDraftList, readDraftListData, type DraftList } from "./draft-list";
 
 /**
  * The Draft / Sent counters shown on the Gmail drafts page.
@@ -44,13 +46,21 @@ export function setSendLedgerReaderForTesting(r: SendLedgerReader | null | undef
   cache = null;
 }
 
-let cache: { at: number; rows: readonly SendLedgerRow[] | null } | null = null;
+let cache: { at: number; version: number; rows: readonly SendLedgerRow[] | null } | null = null;
 const CACHE_MS = 15_000;
+/**
+ * While automatic sending is disabled (the compile-time `SENDING_ENABLED` is false) nothing can add a confirmed send to the ledger, so the Sent count only
+ * ever changes through a write made by this process, which drops the cache at once (see send-ledger-version.ts). The 2 MB ledger is then re-read at most every
+ * 10 minutes. With sending enabled the original 15 s applies.
+ */
+const SENDING_DISABLED_CACHE_MS = 10 * 60_000;
+const cacheMs = () => ((SENDING_ENABLED as boolean) ? CACHE_MS : SENDING_DISABLED_CACHE_MS);
 
 /** The Outreach Send Ledger, when the Outreach Database is configured; null otherwise (then nothing has been sent by automation). Cached briefly to spare Sheets quota. */
 async function sendLedger(): Promise<readonly SendLedgerRow[] | null> {
   if (readerOverride !== undefined) return readerOverride ? readerOverride() : null;
-  if (cache && Date.now() - cache.at < CACHE_MS) return cache.rows;
+  if (cache && cache.version === sendLedgerVersion() && Date.now() - cache.at < cacheMs()) return cache.rows;
+  const versionBefore = sendLedgerVersion();
   let rows: readonly SendLedgerRow[] | null = null;
   try {
     const cfg = loadOutreachConfig();
@@ -60,7 +70,7 @@ async function sendLedger(): Promise<readonly SendLedgerRow[] | null> {
   } catch {
     rows = null; // unreachable Outreach Database: keep the last value out of the count rather than guess
   }
-  cache = { at: Date.now(), rows };
+  cache = { at: Date.now(), version: versionBefore, rows };
   return rows;
 }
 
@@ -89,8 +99,9 @@ export async function automatedSentFor(memberId: MemberId): Promise<AutomatedSen
  * no longer a waiting draft); `sent` is the automated-send count above and nothing else.
  */
 export async function draftsWithSent(memberId: MemberId): Promise<DraftList> {
-  const auto = await automatedSentFor(memberId);
-  const list = await draftListFor(memberId, auto.connectionIds);
+  // The Send Ledger (Outreach spreadsheet) and the draft ledger + Connections (main spreadsheet) are independent reads: they run together.
+  const [auto, data] = await Promise.all([automatedSentFor(memberId), readDraftListData()]);
+  const list = buildDraftList(memberId, data, auto.connectionIds);
   return { ...list, sent: auto.count };
 }
 

@@ -4,6 +4,7 @@
  * never deletes or rewrites Master Contacts rows.
  */
 import { randomUUID } from "node:crypto";
+import { bumpSendLedgerVersion } from "./send-ledger-version";
 import { SheetsError } from "@/lib/google-sheets/errors";
 import { MEMBER_IDS, type MemberId } from "@/config/members";
 import type { SheetsClient } from "@/lib/google-sheets/client";
@@ -174,7 +175,11 @@ export class OutreachSheet {
 
   /** Appends a ledger row and reads it back; it only counts once the read agrees. */
   async appendSendRecord(rec: SendRecord, row: number): Promise<SendRecord> {
-    await this.client.appendValues(`${q(SEND_LEDGER_TAB)}!A:${lastCol(SEND_LEDGER_TAB)}`, [serializeSendRecord(rec)]);
+    try {
+      await this.client.appendValues(`${q(SEND_LEDGER_TAB)}!A:${lastCol(SEND_LEDGER_TAB)}`, [serializeSendRecord(rec)]);
+    } finally {
+      bumpSendLedgerVersion(); // a cached copy of the ledger is never reused after this write
+    }
     const back = (await this.client.getValues(`${q(SEND_LEDGER_TAB)}!A${row}:${lastCol(SEND_LEDGER_TAB)}${row}`))[0] ?? [];
     const parsed = parseSendRecord(back, row);
     if (parsed && parsed.claimId === rec.claimId) return parsed;
@@ -186,7 +191,11 @@ export class OutreachSheet {
 
   async updateSendRecord(rec: SendRecord): Promise<void> {
     if (rec.row < 2) throw new Error("updateSendRecord needs a written row");
-    await this.client.updateValues(`${q(SEND_LEDGER_TAB)}!A${rec.row}:${lastCol(SEND_LEDGER_TAB)}${rec.row}`, [serializeSendRecord(rec)]);
+    try {
+      await this.client.updateValues(`${q(SEND_LEDGER_TAB)}!A${rec.row}:${lastCol(SEND_LEDGER_TAB)}${rec.row}`, [serializeSendRecord(rec)]);
+    } finally {
+      bumpSendLedgerVersion();
+    }
   }
 
   async readExclusions(): Promise<{ value: string; reason: string }[]> {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { memo, useState } from "react";
 import { Eye, Plus, Trash2, UserPlus, Users } from "lucide-react";
 import { ActionMenu } from "@/components/ui/action-menu";
 import { Avatar } from "@/components/ui/avatar";
@@ -18,6 +18,101 @@ import { addedByJobSync, JOBSYNC_ADDER_LABEL } from "@/lib/connections/source";
 import { ConnectionDetailsDialog } from "./connection-details-dialog";
 import { JobSyncMark } from "./jobsync-mark";
 import { ConnectionForm } from "./connection-form";
+
+/** Every property of the two Connections is equal (a refresh sends NEW objects with the same values: those rows need no re-render). */
+function sameConnection(a: Connection, b: Connection): boolean {
+  if (a === b) return true;
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]) as Set<keyof Connection>;
+  for (const k of keys) if (a[k] !== b[k]) return false;
+  return true;
+}
+
+interface RowCellsProps {
+  c: Connection;
+  me: MemberId;
+  timeZone: string;
+  onView: (connectionId: string) => void;
+  onEdit: (c: Connection) => void;
+  onDelete: (c: Connection) => void;
+}
+
+/**
+ * The cells of one table row after the "#" column (which depends on the row's position and stays outside). Memoised on the Connection's VALUES, so
+ * adding a Connection, a status change or a 30-second background refresh re-renders only the rows that actually changed, not all of them.
+ */
+const ConnectionRowCells = memo(
+  function ConnectionRowCells({ c, me, timeZone, onView, onEdit, onDelete }: RowCellsProps) {
+    const mine = c.memberId === me;
+    const canManage = mine || isAdmin(me); // the administrator manages every entry; the server re-checks
+    const adder = getMember(c.memberId);
+    return (
+      <>
+        <td role="cell" data-label="Name" className={cellClass("font-medium", "title")}>
+          <button type="button" onClick={() => onView(c.connectionId)} className="break-words text-left hover:text-electric-soft hover:underline">
+            {c.name}
+          </button>
+        </td>
+        <td role="cell" data-label="Company" className={cellClass("")}>
+          {c.company ? (
+            <span className="flex min-w-0 items-center gap-2">
+              <CompanyMark name={c.company} />
+              <span className="min-w-0 break-words">{c.company}</span>
+            </span>
+          ) : (
+            <span className="text-muted">—</span>
+          )}
+        </td>
+        <td role="cell" data-label="Designation" className={cellClass("")}>
+          {c.role ? <span className="min-w-0 break-words max-xl:text-right">{c.role}</span> : <span className="text-muted">—</span>}
+        </td>
+        <td role="cell" data-label="Email" className={cellClass("")}>
+          {c.email ? (
+            <a href={`mailto:${c.email}`} className="min-w-0 break-all text-electric-soft hover:underline max-xl:text-right" data-testid="connection-row-email">
+              {c.email}
+            </a>
+          ) : (
+            <span className="text-muted">—</span>
+          )}
+        </td>
+        <td role="cell" data-label="Added by" className={cellClass("whitespace-nowrap")}>
+          {addedByJobSync(c) ? (
+            <span className="flex items-center gap-2" data-testid="connection-row-added-by">
+              <JobSyncMark size={22} />
+              <span className="text-electric-soft">{JOBSYNC_ADDER_LABEL}</span>
+            </span>
+          ) : adder ? (
+            <span className="flex items-center gap-2" data-testid="connection-row-added-by">
+              <Avatar member={adder} size={22} />
+              <span style={{ color: adder.accentText }}>{mine ? "You" : adder.name}</span>
+            </span>
+          ) : (
+            "—"
+          )}
+        </td>
+        <td role="cell" data-label="Added on" className={cellClass("whitespace-nowrap")}>
+          <time dateTime={c.createdAt}>{formatDisplayDate(c.createdAt, timeZone)}</time>
+        </td>
+        <td role="cell" data-label="Actions" className={cellClass("")}>
+          <span className="flex items-center gap-2">
+            <Button onClick={() => onView(c.connectionId)} className="h-9 px-3 py-0" aria-label={`View ${c.name}`}>
+              <Eye size={16} aria-hidden /> View
+            </Button>
+            {canManage && (
+              <ActionMenu
+                label={`More actions: ${c.name}`}
+                items={[
+                  { label: "Edit connection", onSelect: () => onEdit(c) },
+                  { label: "Delete connection", onSelect: () => onDelete(c) },
+                ]}
+              />
+            )}
+          </span>
+        </td>
+      </>
+    );
+  },
+  (a, b) => a.me === b.me && a.timeZone === b.timeZone && a.onView === b.onView && a.onEdit === b.onEdit && a.onDelete === b.onDelete && sameConnection(a.c, b.c),
+);
 
 /** The SHARED people-to-connect-with list (everyone sees everything; only the adder edits). Tracking only: nothing is ever sent to LinkedIn or anyone else. */
 export function ConnectionsBrowser({ connections: initial, me, timeZone, initialConnectionId }: { connections: Connection[]; me: MemberId; timeZone: string; initialConnectionId?: string }) {
@@ -108,77 +203,12 @@ export function ConnectionsBrowser({ connections: initial, me, timeZone, initial
                 </tr>
               </thead>
               <tbody role="rowgroup" className={TBODY_CLASS}>
-                {items.map((c, i) => {
-                  const mine = c.memberId === me;
-                  const canManage = mine || isAdmin(me); // the administrator manages every entry; the server re-checks
-                  const adder = getMember(c.memberId);
-                  return (
-                    <tr role="row" key={c.connectionId} className={ROW_CLASS} data-testid="connection-row">
-                      <td role="cell" data-label="#" className={cellClass("text-muted", "index")}>{i + 1}</td>
-                      <td role="cell" data-label="Name" className={cellClass("font-medium", "title")}>
-                        <button type="button" onClick={() => setViewingId(c.connectionId)} className="break-words text-left hover:text-electric-soft hover:underline">
-                          {c.name}
-                        </button>
-                      </td>
-                      <td role="cell" data-label="Company" className={cellClass("")}>
-                        {c.company ? (
-                          <span className="flex min-w-0 items-center gap-2">
-                            <CompanyMark name={c.company} />
-                            <span className="min-w-0 break-words">{c.company}</span>
-                          </span>
-                        ) : (
-                          <span className="text-muted">—</span>
-                        )}
-                      </td>
-                      <td role="cell" data-label="Designation" className={cellClass("")}>
-                        {c.role ? <span className="min-w-0 break-words max-xl:text-right">{c.role}</span> : <span className="text-muted">—</span>}
-                      </td>
-                      <td role="cell" data-label="Email" className={cellClass("")}>
-                        {c.email ? (
-                          <a href={`mailto:${c.email}`} className="min-w-0 break-all text-electric-soft hover:underline max-xl:text-right" data-testid="connection-row-email">
-                            {c.email}
-                          </a>
-                        ) : (
-                          <span className="text-muted">—</span>
-                        )}
-                      </td>
-                      <td role="cell" data-label="Added by" className={cellClass("whitespace-nowrap")}>
-                        {addedByJobSync(c) ? (
-                          <span className="flex items-center gap-2" data-testid="connection-row-added-by">
-                            <JobSyncMark size={22} />
-                            <span className="text-electric-soft">{JOBSYNC_ADDER_LABEL}</span>
-                          </span>
-                        ) : adder ? (
-                          <span className="flex items-center gap-2" data-testid="connection-row-added-by">
-                            <Avatar member={adder} size={22} />
-                            <span style={{ color: adder.accentText }}>{mine ? "You" : adder.name}</span>
-                          </span>
-                        ) : (
-                          "—"
-                        )}
-                      </td>
-                      <td role="cell" data-label="Added on" className={cellClass("whitespace-nowrap")}>
-                        <time dateTime={c.createdAt}>{formatDisplayDate(c.createdAt, timeZone)}</time>
-                      </td>
-                      <td role="cell" data-label="Actions" className={cellClass("")}>
-                        <span className="flex items-center gap-2">
-                          <Button onClick={() => setViewingId(c.connectionId)} className="h-9 px-3 py-0" aria-label={`View ${c.name}`}>
-                            <Eye size={16} aria-hidden /> View
-                          </Button>
-                          {canManage && (
-                            <ActionMenu
-                              label={`More actions: ${c.name}`}
-                              items={[
-                                { label: "Edit connection", onSelect: () => setEditing(c) },
-                                { label: "Delete connection", onSelect: () => setDeleting(c) },
-                              ]}
-                            />
-                          )}
-                        </span>
-                      </td>
-                    </tr>
-                  );
-                })}
+                {items.map((c, i) => (
+                  <tr role="row" key={c.connectionId} className={ROW_CLASS} data-testid="connection-row">
+                    <td role="cell" data-label="#" className={cellClass("text-muted", "index")}>{i + 1}</td>
+                    <ConnectionRowCells c={c} me={me} timeZone={timeZone} onView={setViewingId} onEdit={setEditing} onDelete={setDeleting} />
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>

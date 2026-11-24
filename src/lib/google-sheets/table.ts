@@ -61,6 +61,12 @@ const cache = new Map<TabKey, { at: number; rows: RawRow[]; meta: TableMeta }>()
  */
 const inflight = new Map<TabKey, { generation: number; promise: Promise<{ rows: RawRow[]; meta: TableMeta }> }>();
 let generation = 0;
+/**
+ * Per-tab write counters. A write to ONE tab (a Connection added, a chat message sent) bumps only that tab, so the other tabs keep their cached
+ * reads. A read is only reused or cached while its tab's token (global + per-tab counter, both only ever increase) is unchanged.
+ */
+const tabGenerations = new Map<TabKey, number>();
+const generationOf = (tab: TabKey) => generation + (tabGenerations.get(tab) ?? 0);
 let ttlOverride: number | null = null;
 
 function ttlMs(): number {
@@ -70,10 +76,21 @@ function ttlMs(): number {
   return process.env.NODE_ENV === "test" ? 0 : 5000;
 }
 
-export function invalidateTableCache(): void {
-  generation += 1;
-  cache.clear();
-  inflight.clear();
+/**
+ * Forgets cached reads. With a `tab`, ONLY that tab (use it when the write is known to touch exactly that tab: its rows are the only data that
+ * changed, so no other tab's cache can be stale). Without one, everything (the default for every write that has not been narrowed).
+ * Either way, a read already under way when the write happened is never cached or shared afterwards.
+ */
+export function invalidateTableCache(tab?: TabKey): void {
+  if (tab === undefined) {
+    generation += 1;
+    cache.clear();
+    inflight.clear();
+    return;
+  }
+  tabGenerations.set(tab, (tabGenerations.get(tab) ?? 0) + 1);
+  cache.delete(tab);
+  inflight.delete(tab);
 }
 
 /** Test hook: set the cache TTL in ms (null restores the default). */
@@ -101,15 +118,15 @@ export async function readTableWithMeta(tab: TabKey, options: { fresh?: boolean;
   // A non-fresh read may join one already under way (it returns data at least as new as a cache
   // hit would). A fresh read (read-check-write) always starts its own.
   const running = inflight.get(tab);
-  if (!options.fresh && running && running.generation === generation) return running.promise;
+  if (!options.fresh && running && running.generation === generationOf(tab)) return running.promise;
 
-  const startedIn = generation;
+  const startedIn = generationOf(tab);
   const promise = readTableUncached(tab);
   inflight.set(tab, { generation: startedIn, promise });
   try {
     const result = await promise;
     // Only cache a read that no local write has overtaken.
-    if (ttl > 0 && startedIn === generation) cache.set(tab, { at: Date.now(), ...result });
+    if (ttl > 0 && startedIn === generationOf(tab)) cache.set(tab, { at: Date.now(), ...result });
     else if (ttl <= 0) cache.delete(tab);
     return result;
   } finally {
