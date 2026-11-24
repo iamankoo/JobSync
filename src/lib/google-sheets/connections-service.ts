@@ -35,6 +35,28 @@ export async function connectionStats(): Promise<ConnectionStats | null> {
 }
 
 /**
+ * Registering a Connection is a plain APPEND of a brand-new row with a random (UUID) ID: there is no read, no duplicate check and no row number involved, so it
+ * does not need the write lock (which would queue every simultaneous registration, and every unrelated write, behind each other: 12 at once took 8.7 s).
+ * Appending never moves an existing row, so it cannot disturb a locked read-modify-write (edit / delete) that works by row number. Google appends are atomic
+ * and are retried only after a quota rejection (never executed), so nothing is lost or written twice. At most MAX_PARALLEL_APPENDS run at once, which keeps a
+ * burst inside the Sheets write quota; the rest wait their turn and are never dropped.
+ */
+export const MAX_PARALLEL_APPENDS = 4;
+let activeAppends = 0;
+const waitingAppends: (() => void)[] = [];
+async function appendWithinLimit(connection: Connection): Promise<void> {
+  if (activeAppends < MAX_PARALLEL_APPENDS) activeAppends += 1;
+  else await new Promise<void>((resolve) => waitingAppends.push(resolve)); // the finishing append hands its slot straight to us
+  try {
+    await appendConnection(connection);
+  } finally {
+    const next = waitingAppends.shift();
+    if (next) next();
+    else activeAppends -= 1;
+  }
+}
+
+/**
  * `options.notify: false` is for automated bulk adds (the Network Finder sends ONE summary per batch instead
  * of one push per contact). Every manual add keeps notifying exactly as before (the default).
  */
@@ -58,7 +80,7 @@ export async function createConnection(memberId: MemberId, input: CreateConnecti
     createdAt: stamp,
     updatedAt: stamp,
   };
-  await withWriteLock(() => appendConnection(connection));
+  await appendWithinLimit(connection);
   // Only after the row is saved; never fails or delays the save (see notify.ts).
   if (options.notify !== false) await notifyConnectionAdded(memberId, connection);
   return connection;
