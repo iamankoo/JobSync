@@ -741,8 +741,6 @@ export async function runBatchTick(deps: PipelineDeps): Promise<TickResult> {
   return result;
 }
 
-/** Manually added connections (not Network Finder) are drafted if added within this many days and they have an email. */
-export const MANUAL_DRAFT_DAYS = 30;
 /**
  * A new manual or imported Connection is not drafted at once: its three member drafts become eligible this long after the Connection was created
  * (its saved CreatedAt in the Connections sheet, so the delay survives restarts and is the same on every later run; no timer is kept anywhere).
@@ -751,8 +749,8 @@ export const DRAFT_DELAY_MS = 10 * 60_000;
 
 /**
  * The automatic drafting worker (runs on every scheduled call). Every "Not Connected" connection that should be
- * drafted — Network Finder contacts of the last `days` days, and MANUALLY added connections with an email of the last
- * `manualDays` days — gets one draft in EACH member's own mailbox (one ledger record per connection + mailbox):
+ * drafted — Network Finder contacts of the last `days` days, and MANUALLY added connections with an email, of ANY age (they never age out:
+ * a member's Connection stays in the queue until it has its drafts; `manualDays` can still limit this for a one-off run) — gets one draft in EACH member's own mailbox (one ledger record per connection + mailbox):
  *  - created or sent = done (a sent draft is never written again);
  *  - a member without Gmail gets a "skipped" record once and is retried automatically after reconnecting;
  *  - a failure stays retryable on later runs.
@@ -771,7 +769,8 @@ export async function runPendingDrafts(deps: PipelineDeps, options: { days?: num
 
   const at = now(deps).getTime();
   const cutoff = new Date(at - (options.days ?? 3) * 86_400_000).toISOString();
-  const manualCutoff = new Date(at - (options.manualDays ?? MANUAL_DRAFT_DAYS) * 86_400_000).toISOString();
+  // Manual Connections have NO age limit by default: "" is below every timestamp, so `createdAt >= manualCutoff` always holds.
+  const manualCutoff = options.manualDays === undefined ? "" : new Date(at - options.manualDays * 86_400_000).toISOString();
   const delayMs = deps.config.draftDelayMs ?? DRAFT_DELAY_MS;
   // 0 = no delay at all (never compared, so a Connection created during this very run is not held back by clock rounding).
   const readyBefore = delayMs > 0 ? new Date(at - delayMs).toISOString() : null;
