@@ -7,6 +7,7 @@ import { MEMBER_IDS, type MemberId } from "@/config/members";
 import { createGoogleClient, sheetsRateLimitHits } from "@/lib/google-sheets/client";
 import { loadSheetsConfig } from "@/lib/google-sheets/config";
 import { createConnection } from "@/lib/google-sheets/connections-service";
+import { completePastedConnections, type PastedRowsResult } from "@/lib/google-sheets/pasted-connections";
 import { readConnectionsLocated } from "@/lib/google-sheets/repositories";
 import { isGmailConnected } from "@/lib/gmail/drafts";
 import { readDraftLedger, recordDraft, readGmailAccounts } from "@/lib/gmail/store";
@@ -59,6 +60,8 @@ export interface CycleDeps {
   config: OutreachConfig;
   sheet: Partial<Pick<OutreachSheet, "readPriority">> & Pick<OutreachSheet, "ensureTabs" | "readMaster" | "readTracking" | "appendTracking" | "updateTracking" | "upsertCounters" | "acquireLock" | "releaseLock" | "readSendLedger" | "claimMilestone" | "completeMilestone" | "releaseMilestone" | "claimedMilestones" | "getState" | "setState">;
   connections: ConnectionsPort;
+  /** Completes rows pasted straight into the Connections sheet with only an e-mail (see google-sheets/pasted-connections.ts). Absent = skipped. */
+  completePasted?: () => Promise<PastedRowsResult>;
   ledger(): Promise<ReadonlyMap<string, LedgerEntry>>;
   connected(): Promise<MemberId[]>;
   /** The existing drafting worker (same one the Network Finder cron runs). Absent = skip drafting this call. */
@@ -92,6 +95,8 @@ export interface CycleResult {
   mode?: "normal" | "send-first";
   /** The saved-draft count that decided the mode (absent when it could not be counted). */
   savedDrafts?: number;
+  /** Pasted e-mail-only rows made into real Connections in this call (counts only). */
+  pasted?: PastedRowsResult;
   manual?: { registered: number; alreadyTracked: number; skipped: number };
   /** Unsent JobSync drafts of Connections that had no tracking row yet (any age), brought into the send workflow. */
   existing?: AdoptResult;
@@ -139,6 +144,8 @@ export async function runOutreachCycle(deps: CycleDeps): Promise<CycleResult> {
       }
     }
     result.mode = sendFirst ? "send-first" : "normal";
+    // A row pasted into the Connections sheet with only an e-mail is completed FIRST, so the manual registration below sees it as a normal manual Connection.
+    if (!sendFirst && deps.completePasted) result.pasted = await step("pasted-rows", () => deps.completePasted!());
     if (!sendFirst) result.manual = await step("manual", () => registerManualConnections({ sheet: deps.sheet, connections: deps.connections, now: deps.now, since: deps.config.manualSince }));
     // EVERY unsent JobSync draft in the members' Gmail, however old, must be looked at by the send step: register the Connections that have none yet.
     if (!sendFirst) result.existing = await step("existing-drafts", () => adoptExistingDrafts({ sheet: deps.sheet, connections: deps.connections, ledger: deps.ledger, now: deps.now, ...(deps.parkDraft ? { park: deps.parkDraft } : {}), deadline: Math.min(deps.deadline ?? Infinity, Date.now() + ADOPT_SLICE_MS), perRun: ADOPT_BATCH }));
@@ -290,6 +297,7 @@ export function buildRealCycleDeps(config: OutreachConfig = loadOutreachConfig()
         }
       : {}),
     connections: realConnectionsPort,
+    completePasted: () => completePastedConnections(),
     gmailHealth: {
       accounts: async () => (await readGmailAccounts()).map((a) => ({ memberId: a.memberId, status: a.status, connectedAt: a.connectedAt })),
       notifyMember: async (member, payload) => {
@@ -338,6 +346,7 @@ export function summarizeCycle(r: CycleResult) {
     ran: r.ran,
     mode: r.mode ?? null,
     savedDrafts: r.savedDrafts ?? null,
+    pasted: r.pasted ?? null,
     manual: r.manual ?? null,
     existing: r.existing ?? null,
     import: r.import ? { ...r.import } : null,
