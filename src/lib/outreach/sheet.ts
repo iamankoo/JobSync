@@ -210,6 +210,24 @@ export class OutreachSheet {
     return row ? (row[1] ?? "").trim() : undefined;
   }
 
+  /**
+   * An append-only setting in the Outreach State tab: the LAST row with this key is the value (see import-switch.ts). Read fresh on every call
+   * (no cache), so a change made from the app is seen by the very next check.
+   */
+  async readSetting(key: string): Promise<{ value: string; at: string } | undefined> {
+    const grid = await this.client.getValues(`${q(STATE_TAB)}!A:C`);
+    for (let i = grid.length - 1; i > 0; i--) {
+      const r = grid[i] ?? [];
+      if ((r[0] ?? "").trim() === key) return { value: (r[1] ?? "").trim(), at: (r[2] ?? "").trim() };
+    }
+    return undefined;
+  }
+
+  /** Appends a new value for an append-only setting. Never updates a row in place, so concurrent row deletions in this tab cannot misplace it. */
+  async appendSetting(key: string, value: string, nowIso: string): Promise<void> {
+    await this.client.appendValues(`${q(STATE_TAB)}!A:C`, [[key, value, nowIso]]);
+  }
+
   async setState(key: string, value: string, nowIso: string): Promise<void> {
     const grid = await this.client.getValues(`${q(STATE_TAB)}!A:C`);
     const at = grid.findIndex((r, i) => i > 0 && (r[0] ?? "").trim() === key);

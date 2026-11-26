@@ -41,6 +41,12 @@ export interface ImportDeps {
   ownerOverride?: MemberId | null;
   /** An unfinished claim is only taken over by another call once it has not been touched for this long (a worker is still on it before). Default 0. */
   staleClaimMs?: number;
+  /**
+   * The Outreach Import switch (import-switch.ts), read fresh RIGHT BEFORE each Connection is created: false (or a failed read) stops the import at
+   * once, so a claim already queued, a resumed claim, or a switch-off in the middle of this run never creates a Connection afterwards. A claim it
+   * stopped stays "importing" and is resumed (linked by e-mail, never duplicated) once the switch is ON again. Absent = always allowed.
+   */
+  allowed?: () => Promise<boolean>;
 }
 
 export interface ImportResult {
@@ -52,7 +58,7 @@ export interface ImportResult {
   resumed: number;
   linkedExisting: number;
   failed: number;
-  stoppedBecause: "daily-limit" | "run-limit" | "no-more-eligible" | "deadline" | "error" | "none" | "scheduled" | "manual-first";
+  stoppedBecause: "daily-limit" | "run-limit" | "no-more-eligible" | "deadline" | "error" | "none" | "scheduled" | "manual-first" | "switched-off";
   /** Set when the import schedule (import-schedule.ts) held the import back or limited it: why, and which batch of the day this was. */
   schedule?: { reason?: string; batch?: number; windowStart: string; importedInWindow: number };
   masterRejected: number;
@@ -224,6 +230,11 @@ export async function runOutreachImport(deps: ImportDeps): Promise<ImportResult>
           res.stoppedBecause = "daily-limit";
           break;
         }
+      }
+      // OUTREACH IMPORT SWITCH: the last check before the Connection is written. OFF now = stop; this claim waits (unchanged) until it is ON again.
+      if (deps.allowed && !(await deps.allowed().catch(() => false))) {
+        res.stoppedBecause = "switched-off";
+        break;
       }
       const created = await deps.connections.create(rec.ownerMemberId as MemberId, connectionInputFor(contact));
       // Only now is the contact "added": the Connection exists.

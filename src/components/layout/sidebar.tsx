@@ -1,5 +1,6 @@
 "use client";
 
+import { Fragment } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BarChart3, Briefcase, Handshake, Home, Mail, MessagesSquare, PlusCircle, Send, type LucideIcon } from "lucide-react";
@@ -8,6 +9,7 @@ import { MEMBERS, type Member } from "@/config/members";
 import { Avatar } from "@/components/ui/avatar";
 import { Logo } from "@/components/ui/logo";
 import { ChatUnreadBadge } from "./chat-unread-badge";
+import { OutreachImportToggle } from "./outreach-import-toggle";
 
 const ICONS: Record<string, LucideIcon> = {
   "/dashboard": Home,
@@ -31,7 +33,7 @@ export function Sidebar({ current, onNavigate }: { current: Member; onNavigate?:
         {NAV_ITEMS.map((item) => {
           const Icon = ICONS[item.href];
           const active = pathname === item.href;
-          return (
+          const link = (
             <Link
               key={item.href}
               href={item.href}
@@ -45,6 +47,15 @@ export function Sidebar({ current, onNavigate }: { current: Member; onNavigate?:
               {item.label}
               {item.href === "/group-chat" && <ChatUnreadBadge active={active} />}
             </Link>
+          );
+          // The Outreach Import ON/OFF switch sits directly below Gmail Drafts.
+          return item.href === "/gmail" ? (
+            <Fragment key={item.href}>
+              {link}
+              <OutreachImportToggle />
+            </Fragment>
+          ) : (
+            link
           );
         })}
       </nav>

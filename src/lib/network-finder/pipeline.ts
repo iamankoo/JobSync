@@ -21,6 +21,7 @@ import { ApolloPoolExhausted, ProviderError } from "./errors";
 import type { ConnectionsGateway, JobsGateway } from "./gateways";
 import { toConnectionInput, toJobInput } from "./mapping";
 import { roleForManual, type RoleReading } from "./connection-role";
+import { isOutreachImportedConnection } from "@/lib/outreach/import-switch";
 import type { DraftAttachment, ResumeLookup } from "@/lib/gmail/attachment";
 import { ruleBrain, type Brain } from "./providers/brain";
 import type { CompanySource, ContactFinder, ContactProvider, JobSource, SearchStats } from "./providers/types";
@@ -89,6 +90,12 @@ export interface PipelineDeps {
   drafts?: DraftStepDeps;
   notifier?: BatchNotifier;
   connections: ConnectionsGateway;
+  /**
+   * The sidebar's Outreach Import switch for DRAFTING (outreach/import-switch-store.ts importedConnectionsDraftable): false = Connections imported
+   * from the Outreach Database are left out of this drafting pass (only manual ones are drafted); they are not changed, and are drafted again once
+   * it is ON. Read once per pass, and only when such a Connection is waiting. Absent = always true (unchanged behaviour). A failed read = false.
+   */
+  importedDraftable?: () => Promise<boolean>;
   jobs: JobsGateway;
   now?: () => Date;
   /** Per-run state (e.g. Apollo switched off after a plan restriction, so it is not asked again this run). */
@@ -795,7 +802,9 @@ export async function runPendingDrafts(deps: PipelineDeps, options: { days?: num
     c.status === "Not Connected" &&
     (isNetworkFinderEntry(c) ? !options.manualOnly && c.createdAt >= cutoff : Boolean(c.email?.trim()) && c.createdAt >= manualCutoff && (readyBefore === null || c.createdAt <= readyBefore));
   const allConnections = await deps.connections.list();
-  const recent = allConnections.filter(wanted);
+  let recent = allConnections.filter(wanted);
+  // OUTREACH IMPORT SWITCH OFF: imported Connections are skipped (not touched) in this pass; manual ones are drafted exactly as before.
+  if (deps.importedDraftable && recent.some(isOutreachImportedConnection) && !(await deps.importedDraftable().catch(() => false))) recent = recent.filter((c) => !isOutreachImportedConnection(c));
   const emailById = new Map(allConnections.flatMap((c) => (c.email?.trim() ? ([[c.connectionId, c.email.trim().toLowerCase()]] as const) : [])));
   // Nothing to draft: no Gmail-account, draft-ledger or selection reads at all (a quiet cycle stays cheap).
   if (!recent.length) return none;
@@ -814,7 +823,7 @@ export async function runPendingDrafts(deps: PipelineDeps, options: { days?: num
   selectedIds = new Map((deps.selections ? await deps.selections.all() : []).map((s) => [s.connectionId, s]));
   // Who added it: a member by hand (0) first, then Outreach Database imports (1), then Network Finder contacts (2). Within each group the oldest first.
   // Without this, a member's new Connection waited behind every older imported Connection that still needed a draft from someone.
-  const origin = (c: Connection) => (isNetworkFinderEntry(c) ? 2 : (c.notes ?? "").startsWith("Source: Outreach Database") ? 1 : 0);
+  const origin = (c: Connection) => (isNetworkFinderEntry(c) ? 2 : isOutreachImportedConnection(c) ? 1 : 0);
   const contacts = recent
     .sort(
       (a, b) =>

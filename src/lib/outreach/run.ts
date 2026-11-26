@@ -4,8 +4,7 @@
  * idempotent, so a cron retry or an interrupted run simply continues. It cannot send email (see send-gate.ts).
  */
 import { MEMBER_IDS, type MemberId } from "@/config/members";
-import { createGoogleClient, sheetsRateLimitHits } from "@/lib/google-sheets/client";
-import { loadSheetsConfig } from "@/lib/google-sheets/config";
+import { sheetsRateLimitHits } from "@/lib/google-sheets/client";
 import { createConnection } from "@/lib/google-sheets/connections-service";
 import { completePastedConnections, type PastedRowsResult } from "@/lib/google-sheets/pasted-connections";
 import { readConnectionsLocated } from "@/lib/google-sheets/repositories";
@@ -27,7 +26,9 @@ import { runOutreachImport, type ConnectionsPort, type ImportResult } from "./im
 import { decideImport, manualBacklog } from "./import-schedule";
 import { adoptExistingDrafts, type AdoptResult } from "./existing-drafts";
 import { registerManualConnections } from "./manual";
-import { OutreachSheet } from "./sheet";
+import type { OutreachSheet } from "./sheet";
+import { openOutreachSheet } from "./open-sheet";
+import { readImportSwitch } from "./import-switch";
 import { computeCounters, syncTracking, todayOf, type LedgerEntry } from "./sync";
 import { announceConnectionMilestones, ensureCountingStart, type NotifyAll } from "./announce";
 import { runGmailHealth, type GmailHealthDeps, type GmailHealthResult } from "./gmail-health";
@@ -79,6 +80,12 @@ export interface CycleDeps {
   gmailHealth?: Pick<GmailHealthDeps, "accounts" | "notifyMember">;
   /** Delivers a system notification to every member's devices ("10 connections added", "10 emails sent"). Absent = no notifications. */
   notify?: NotifyAll;
+  /**
+   * The sidebar's Outreach Import switch (see import-switch.ts), read FRESH: true = ON. Checked when the import step starts AND again right before every
+   * Connection the importer would create, so switching OFF stops even a claim already queued or a cycle already running. Absent = ON (unchanged
+   * behaviour). A failed read counts as OFF for the import (fail closed). Drafting enforces the same switch itself (pipeline.ts runPendingDrafts).
+   */
+  importSwitch?: () => Promise<boolean>;
   /** Defaults to the compile-time SENDING_ENABLED (false). Tests pass true together with MOCK ports. */
   gate?: boolean;
   now: () => Date;
@@ -157,6 +164,15 @@ export async function runOutreachCycle(deps: CycleDeps): Promise<CycleResult> {
     if (!sendFirst && countingReady) result.import = await step("import", async () => {
       // The owner's schedule decides whether and how much to import now (pause, daily start time, batches of 50 that are drafted and sent first).
       const at = deps.now();
+      // OUTREACH IMPORT SWITCH: OFF (or unreadable) = nothing is imported in this cycle; checked before anything else, so an OFF cycle reads nothing more.
+      if (deps.importSwitch) {
+        const on = await deps.importSwitch().then((v) => (v ? "on" : "off"), () => "unreadable" as const);
+        if (on !== "on") {
+          const reason = on === "off" ? "Outreach Import is switched OFF in the sidebar; no Connection is imported from the Outreach Database" : "the Outreach Import switch could not be read; nothing is imported in this cycle";
+          return { day: todayOf(at, deps.timezone), importedThisRun: 0, importedToday: 0, dailyLimit: deps.config.dailyLimit, resumed: 0, linkedExisting: 0, failed: 0, stoppedBecause: "switched-off", masterRejected: 0, queueRemaining: 0, errors: [], schedule: { reason, windowStart: "", importedInWindow: 0 } } satisfies ImportResult;
+        }
+      }
+      const allowed = deps.importSwitch ? { allowed: deps.importSwitch } : {};
       const { records } = await deps.sheet.readTracking();
       // MANUAL FIRST: Connections added by hand (by a member in the app, or pasted into the Connections sheet) are registered and drafted before the big
       // Outreach Database is touched. The import waits while any of them is still waiting for its drafts, or when they could not be registered this cycle.
@@ -166,7 +182,7 @@ export async function runOutreachCycle(deps: CycleDeps): Promise<CycleResult> {
         return { day: todayOf(at, deps.timezone), importedThisRun: 0, importedToday: 0, dailyLimit: deps.config.dailyLimit, resumed: 0, linkedExisting: 0, failed: 0, stoppedBecause: "manual-first", masterRejected: 0, queueRemaining: 0, errors: [], schedule: { reason, windowStart: "", importedInWindow: 0 } } satisfies ImportResult;
       }
       const sched = deps.config.importSchedule;
-      if (!sched) return runOutreachImport({ sheet: deps.sheet, connections: deps.connections, now: deps.now, timezone: deps.timezone, dailyLimit: deps.config.dailyLimit, perRun: deps.config.perRun, ownerOverride: deps.config.ownerOverride, staleClaimMs: 120_000, ...(deps.deadline ? { deadline: deps.deadline } : {}) });
+      if (!sched) return runOutreachImport({ sheet: deps.sheet, connections: deps.connections, now: deps.now, timezone: deps.timezone, dailyLimit: deps.config.dailyLimit, perRun: deps.config.perRun, ownerOverride: deps.config.ownerOverride, staleClaimMs: 120_000, ...allowed, ...(deps.deadline ? { deadline: deps.deadline } : {}) });
       const plan = decideImport(records, at, deps.timezone, sched);
       const schedule = { windowStart: plan.windowStart, importedInWindow: plan.importedInWindow, ...(plan.allowed ? { batch: plan.batch } : { reason: plan.reason }) };
       if (!plan.allowed) {
@@ -174,7 +190,7 @@ export async function runOutreachCycle(deps: CycleDeps): Promise<CycleResult> {
       }
       // The importer keeps its own rolling-24 h guard; it is told to allow exactly `take` more than it already counts, so the schedule is the limit.
       const rolling = records.filter((r) => r.source === "outreach-database" && Date.parse(r.claimedAt) > at.getTime() - 86_400_000 && (r.importStatus === "added" || r.importStatus === "importing") && r.lastError !== "linked-existing").length;
-      const res = await runOutreachImport({ sheet: deps.sheet, connections: deps.connections, now: deps.now, timezone: deps.timezone, dailyLimit: rolling + plan.take, perRun: Math.min(deps.config.perRun, plan.take), ownerOverride: deps.config.ownerOverride, staleClaimMs: 120_000, ...(deps.deadline ? { deadline: deps.deadline } : {}) });
+      const res = await runOutreachImport({ sheet: deps.sheet, connections: deps.connections, now: deps.now, timezone: deps.timezone, dailyLimit: rolling + plan.take, perRun: Math.min(deps.config.perRun, plan.take), ownerOverride: deps.config.ownerOverride, staleClaimMs: 120_000, ...allowed, ...(deps.deadline ? { deadline: deps.deadline } : {}) });
       return { ...res, schedule };
     });
     const pressured = (deps.rateLimitHits?.() ?? 0) >= DRAFT_YIELD_AFTER_RATE_LIMITS;
@@ -221,13 +237,8 @@ export async function runOutreachCycle(deps: CycleDeps): Promise<CycleResult> {
   return result;
 }
 
-/** The OutreachSheet on the Outreach Database spreadsheet, with the app's existing service-account credentials. Never the production sheet. */
-export function openOutreachSheet(config: OutreachConfig = loadOutreachConfig()): OutreachSheet {
-  const base = loadSheetsConfig();
-  if (!config.spreadsheetId) throw new Error("OUTREACH_SPREADSHEET_ID is not set.");
-  if (config.spreadsheetId === base.spreadsheetId) throw new Error("OUTREACH_SPREADSHEET_ID must not be the production spreadsheet.");
-  return new OutreachSheet(createGoogleClient({ ...base, spreadsheetId: config.spreadsheetId }), config.masterTab, config.spreadsheetId);
-}
+/** The OutreachSheet on the Outreach Database spreadsheet (now in open-sheet.ts, unchanged; re-exported here for existing callers). */
+export { openOutreachSheet };
 
 export const realConnectionsPort: ConnectionsPort = {
   listFresh: async () => (await readConnectionsLocated({ fresh: true })).items.map((i) => i.value),
@@ -297,6 +308,8 @@ export function buildRealCycleDeps(config: OutreachConfig = loadOutreachConfig()
         }
       : {}),
     connections: realConnectionsPort,
+    // The sidebar's Outreach Import switch, read fresh from this cycle's own Outreach State tab on every check.
+    importSwitch: async () => (await readImportSwitch(sheet)).on,
     completePasted: () => completePastedConnections(),
     gmailHealth: {
       accounts: async () => (await readGmailAccounts()).map((a) => ({ memberId: a.memberId, status: a.status, connectedAt: a.connectedAt })),

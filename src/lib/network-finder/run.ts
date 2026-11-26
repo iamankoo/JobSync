@@ -21,6 +21,7 @@ import { createHnHiringSource, createRemoteInTechSource } from "./providers/publ
 import { createWebsiteContactFinder } from "./providers/website-contacts";
 import { runSentTracking, type SentTrackingResult } from "./sent-tracker";
 import { createSheetsStores } from "./sheets-stores";
+import { importedConnectionsDraftable } from "@/lib/outreach/import-switch-store";
 import type { CompanyCandidate } from "./types";
 
 /** The cron function may run 60 s; the run wraps up with this much margin. */
@@ -110,6 +111,8 @@ export function buildRealDeps(config: NetworkFinderConfig = loadNetworkFinderCon
     resumes: existingResumes,
     notifier: teamNotifier,
     connections: existingConnections,
+    // The sidebar's Outreach Import switch: OFF = Connections imported from the Outreach Database are not drafted (manual ones are).
+    importedDraftable: importedConnectionsDraftable,
     jobs: existingJobs,
     runState: {},
   };
