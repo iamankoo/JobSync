@@ -27,6 +27,8 @@ const email = z.string().trim().max(EMAIL_MAX, "Email is too long").refine((v) =
 
 export const MESSAGE_MAX = 2000;
 export const NOTES_MAX = 2000;
+/** Project Keywords is free text ("Voice AI, RAG, Backend Engineering"); never a fixed list. */
+export const PROJECT_KEYWORD_MAX = 200;
 
 const companyUrl = optional(
   z
@@ -56,6 +58,7 @@ const fields = {
   companyUrl,
   roleCategory: optional(z.string().trim().max(20, "Invalid role category")),
   applyRole: optional(line(CUSTOM_ROLE_MAX)),
+  projectKeyword: optional(line(PROJECT_KEYWORD_MAX)),
   profileUrl: optional(url),
   otherUrl: optional(url),
   message: optional(longText(MESSAGE_MAX)),

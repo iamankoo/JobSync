@@ -46,9 +46,10 @@ export const TABS = {
   connections: {
     name: "Connections",
     headers: ["ConnectionID", "MemberID", "Name", "Company", "Role", "ProfileUrl", "OtherUrl", "Message", "Notes", "Status", "CreatedAt", "UpdatedAt"],
-    // Optional trailing columns (M..P): a sheet without the headers keeps working; the values are still stored there.
+    // Optional trailing columns (M..Q): a sheet without the headers keeps working; the values are still stored there.
     // Role (E) stays the person's designation; Message/Notes/ProfileUrl/OtherUrl are historical and are never deleted.
-    optionalHeaders: ["Email", "CompanyUrl", "RoleCategory", "ApplyRole"],
+    // Q (ProjectKeyword): free-text project keywords for matching the member's saved projects; blank on every older row.
+    optionalHeaders: ["Email", "CompanyUrl", "RoleCategory", "ApplyRole", "ProjectKeyword"],
     optional: true,
   },
   // Group chat (all three members). Optional tabs: without them the chat page says it is not set up.
@@ -80,6 +81,13 @@ export const TABS = {
   memberFiles: {
     name: "MemberFiles",
     headers: ["RecordID", "MemberID", "Kind", "FileID", "FileName", "MimeType", "SizeBytes", "UploadedAt"],
+    optional: true,
+  },
+  // Project Library (Profile -> My Projects): ONE ROW PER PROJECT, at most 30 per member, each tied to its member. Keywords are stored
+  // comma-separated in one cell. Optional: without the tab the My Projects card says it is not set up and nothing else changes.
+  memberProjects: {
+    name: "MemberProjects",
+    headers: ["ProjectID", "MemberID", "Name", "Description", "TechStack", "Context", "Category", "Keywords", "CreatedAt", "UpdatedAt"],
     optional: true,
   },
   // ---- Network Finder (Phase 2). Optional: until these tabs exist the feature is simply off. ----

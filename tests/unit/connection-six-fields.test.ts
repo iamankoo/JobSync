@@ -124,7 +124,8 @@ describe("sheet rows stay compatible", () => {
     expect(r.value).toMatchObject({ companyUrl: "https://acme.com/", roleCategory: "AI/ML", applyRole: "Machine Learning Engineer", role: "Recruiter" });
     const out = serializeConnection(r.value);
     expect(out.slice(0, 12)).toEqual(base);
-    expect(out.slice(12)).toEqual(["p@acme.example", "https://acme.com/", "AI/ML", "Machine Learning Engineer"]);
+    expect(out.slice(12, 16)).toEqual(["p@acme.example", "https://acme.com/", "AI/ML", "Machine Learning Engineer"]);
+    expect(out.slice(16)).toEqual([""]); // column Q (ProjectKeyword) is empty for a row that had none
   });
   it("a malformed Company URL cell is ignored with a warning instead of breaking the row", () => {
     const r = parseConnectionRow([...base, "", "not a url", "", ""]);

@@ -73,6 +73,8 @@ function parseMasterRowsUncached(grid: readonly (readonly string[])[]): ParsedSo
       duplicateGroup: cell("DuplicateGroup"),
       salutationName: cell("SalutationName"),
       companyReference: cell("CompanyReference"),
+      // OPTIONAL column: an Outreach Database without a ProjectKeyword column (or with an empty cell) imports exactly as before.
+      ...(idx.ProjectKeyword !== undefined && (row[idx.ProjectKeyword] ?? "").toString().trim() ? { projectKeyword: (row[idx.ProjectKeyword] ?? "").toString().trim() } : {}),
       sheetRow,
     });
   }

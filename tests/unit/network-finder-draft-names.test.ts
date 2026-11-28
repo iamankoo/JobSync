@@ -59,39 +59,34 @@ describe("member full names", () => {
 });
 
 describe("draft text and sign-off", () => {
-  it("each draft greets the recipient, is signed ONCE with the full name + that member's links, then the optional extra signature", async () => {
+  it("each draft greets the recipient, carries the member's own approved sign-off ONCE, then the optional extra signature", async () => {
     const { sent, deps } = mailboxes();
     await draftForContact(pipelineDeps(undefined, deps, { lukky: "Lakshya | linkedin.example/lakshya" }), target);
     for (const m of ["anni", "lukky", "rishii"] as const) {
       const body = sent.find((s) => s.memberId === m)!.body;
       const me = MEMBERS.find((x) => x.id === m)!;
-      expect(body.startsWith("Dear Priya,")).toBe(true);
-      expect(body).toContain(`Best regards,\n${FULL[m]}\nLinkedIn: ${me.linkedinUrl}\nGitHub: ${me.githubUrl}`);
-      expect(body.split("Best regards,").length - 1).toBe(1);
+      expect(body.startsWith("Hi Priya,\n\n")).toBe(true);
+      expect(body).toContain(`\n${FULL[m]}\n`);
+      expect(body).toContain(me.githubUrl);
+      expect(body).toContain(me.linkedinUrl);
+      expect(body.split(/\nBest(?: regards)?,\n/).length - 1).toBe(1);
       expect(body).not.toMatch(/\b(Anni|Lukky|Rishii)\b/);
       for (const other of MEMBERS.filter((x) => x.id !== m)) for (const v of [other.fullName, other.linkedinUrl, other.githubUrl]) expect(body).not.toContain(v);
     }
-    expect(sent.find((s) => s.memberId === "lukky")!.body.endsWith("GitHub: https://github.com/lukkydiwan\n\n-- \nLakshya | linkedin.example/lakshya")).toBe(true);
+    expect(sent.find((s) => s.memberId === "lukky")!.body.endsWith("\n\n-- \nLakshya | linkedin.example/lakshya")).toBe(true);
   });
 
-  it("a writer's own sign-off is replaced (never duplicated), and an invalid AI draft falls back to the verified template", async () => {
+  it("the approved fixed template is used as written: a writer (AI) is never asked for the body", async () => {
     const base: Brain = { id: "test", prioritizeCompanies: async (c) => [...c], choosePeople: async (_c, p) => [...p], isRelevantJob: async () => ({ relevant: true, reason: "" }), writeDraft: async () => ({ subject: "x", body: "" }) };
-    // Signs off by itself and is too short → validation fails → deterministic template fill, signed once.
-    const signs: Brain = { ...base, writeDraft: async (r) => ({ subject: "Hi", body: `Hi Priya,\n\nThanks!\n\nWarm regards,\n${r.member.name}` }) };
+    const writeDraft = vi.fn(base.writeDraft);
     const b = mailboxes();
-    await draftForContact(pipelineDeps(signs, b.deps), target);
+    await draftForContact(pipelineDeps({ ...base, writeDraft }, b.deps), target);
+    expect(writeDraft).not.toHaveBeenCalled();
     for (const m of ["anni", "lukky", "rishii"] as const) {
       const body = b.sent.find((s) => s.memberId === m)!.body;
-      expect(body).not.toContain("Warm regards");
-      expect(body.split("Best regards,").length - 1).toBe(1); // one sign-off
-      expect(body.split(FULL[m]).length - 1).toBe(2); // "I'm <name>" in the introduction + the signature, nothing more
-      expect(body).toContain("interested in");
+      expect(body).toContain("Acme");
+      expect(body).not.toMatch(/Kubernetes|Golang|Rust/);
     }
-    // Invents a skill the member does not have → rejected → template fill without it.
-    const invents: Brain = { ...base, writeDraft: async () => ({ subject: "x", body: Array(6).fill("I have years of experience with Kubernetes, Golang and Rust in production systems at large companies across many teams.").join("\n\n") }) };
-    const c = mailboxes();
-    await draftForContact(pipelineDeps(invents, c.deps), target);
-    for (const d of c.sent) expect(d.body).not.toMatch(/Kubernetes|Golang|Rust/);
   });
 
   it("with a plan, Nemotron gets only verified facts (full name, education, skills, projects) — never the app id — and writes paragraphs only", async () => {

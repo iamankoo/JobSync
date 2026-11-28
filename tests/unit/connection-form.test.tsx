@@ -40,12 +40,14 @@ async function pick(user: U, category: string, role?: string) {
 const menuItems = () => screen.queryAllByRole("menuitem").map((e) => e.textContent!.trim());
 const labelsOf = () => [...document.querySelectorAll('label, [id$="-role-label"]')].map((l) => l.textContent!.replace(/\s*(\*|\(optional\))\s*$/, "").trim());
 const SIX = ["Person Name", "Person Designation", "Person Email", "Company Name", "Company URL", "Role to Apply"];
+/** The six fields plus the optional Project Keywords field (added with the Project Library). */
+const FIELDS = [...SIX, "Project Keywords"];
 
 describe("Add and Edit show the same six fields", () => {
-  it("Add: exactly the six, with the right required marks", () => {
+  it("Add: exactly the six plus the optional Project Keywords, with the right required marks", () => {
     render(<ConnectionForm onSaved={noop} onCancel={noop} />);
-    expect(labelsOf()).toEqual(SIX);
-    for (const [label, required] of [["Person Name", true], ["Person Designation", false], ["Person Email", true], ["Company Name", true], ["Company URL", false]] as const) {
+    expect(labelsOf()).toEqual(FIELDS);
+    for (const [label, required] of [["Person Name", true], ["Person Designation", false], ["Person Email", true], ["Company Name", true], ["Company URL", false], ["Project Keywords", false]] as const) {
       const el = screen.getByText(label, { selector: "label" });
       expect(Boolean(el.querySelector("[aria-hidden]")), label).toBe(required);
       expect(el.textContent!.includes("(optional)"), label).toBe(!required);
@@ -53,7 +55,7 @@ describe("Add and Edit show the same six fields", () => {
   });
   it("Edit: the same six, prefilled; the removed fields never appear", () => {
     render(<ConnectionForm connection={{ ...HISTORICAL, companyUrl: "https://globex.com/", roleCategory: "AI/ML", applyRole: "Machine Learning Engineer" }} onSaved={noop} onCancel={noop} />);
-    expect(labelsOf()).toEqual(SIX);
+    expect(labelsOf()).toEqual(FIELDS);
     expect(f.name()).toHaveValue("Old Contact");
     expect(f.designation()).toHaveValue("Recruiter");
     expect(f.url()).toHaveValue("https://globex.com/");
@@ -220,7 +222,7 @@ describe("validation and saving", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0];
     expect(String(url)).toBe("/api/connections");
-    expect(JSON.parse(init.body)).toEqual({ name: "Priya Sharma", role: "", email: "priya@acme.example", company: "Acme Corp", companyUrl: "", roleCategory: "AI/ML", applyRole: "Machine Learning Engineer" });
+    expect(JSON.parse(init.body)).toEqual({ name: "Priya Sharma", role: "", email: "priya@acme.example", company: "Acme Corp", companyUrl: "", roleCategory: "AI/ML", applyRole: "Machine Learning Engineer", projectKeyword: "" });
     expect(onSaved).toHaveBeenCalled();
   });
   it("Other saves the custom role as the final role", async () => {
@@ -249,7 +251,7 @@ describe("a historical record in Edit", () => {
     const [url, init] = fetchMock.mock.calls[0];
     expect(String(url)).toBe("/api/connections/conn_old");
     const body = JSON.parse(init.body);
-    expect(Object.keys(body).sort()).toEqual(["applyRole", "company", "companyUrl", "email", "name", "role", "roleCategory"]);
+    expect(Object.keys(body).sort()).toEqual(["applyRole", "company", "companyUrl", "email", "name", "projectKeyword", "role", "roleCategory"]);
     expect(body).not.toHaveProperty("message");
     expect(body).not.toHaveProperty("notes");
     expect(body).not.toHaveProperty("profileUrl");

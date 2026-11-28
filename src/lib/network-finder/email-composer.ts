@@ -199,7 +199,7 @@ export function recipientFirstName(name?: string): string | null {
   return first.charAt(0).toUpperCase() + first.slice(1);
 }
 
-const cleanTitle = (s: string) => s.replace(/\s+/g, " ").replace(/\s*[-–—|(].*$/, "").trim() || s.trim();
+export const cleanTitle = (s: string) => s.replace(/\s+/g, " ").replace(/\s*[-–—|(].*$/, "").trim() || s.trim();
 
 export function subjectFor(plan: Pick<EmailPlan, "jobTitle" | "roleLabel" | "internship" | "company"> & { neutral?: boolean }): string {
   if (plan.neutral) return `Enquiry about opportunities at ${plan.company}`;

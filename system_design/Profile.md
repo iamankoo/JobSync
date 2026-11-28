@@ -24,7 +24,7 @@ personal details, professional photo (avatar), a private photo library, résumé
 
 ## 3–4. Interaction and data flow
 
-Members tab (`MemberID, Name, Photo, Active` + optional profile columns, K = password hash, L = failed recovery attempts), `MemberFiles` metadata,
+Members tab (`MemberID, Name, Photo, Active` + optional profile columns, K = password hash, L = failed recovery attempts), `MemberFiles` metadata, `MemberProjects` (My Projects, see [Project Library](Project_Library.md)),
 `ChatFiles` bytes. Avatars everywhere come from `photoVersions` (`MemberPhotosProvider` in `src/app/(app)/layout.tsx`).
 
 ## 5. Where to change it

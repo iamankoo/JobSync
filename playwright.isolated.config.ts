@@ -65,8 +65,8 @@ export default defineConfig({
     },
   },
   projects: [
-    { name: "workflow-desktop", testMatch: /(workflow|notifications|connections|profile)\.spec\.ts/, use: { ...devices["Desktop Chrome"], viewport: { width: 1366, height: 768 } } },
-    { name: "workflow-mobile", testMatch: /(workflow|notifications|connections|profile)\.spec\.ts/, use: { ...devices["Pixel 7"] } },
+    { name: "workflow-desktop", testMatch: /(workflow|notifications|connections|profile|project-library)\.spec\.ts/, use: { ...devices["Desktop Chrome"], viewport: { width: 1366, height: 768 } } },
+    { name: "workflow-mobile", testMatch: /(workflow|notifications|connections|profile|project-library)\.spec\.ts/, use: { ...devices["Pixel 7"] } },
     // Group chat: several browser contexts (one per member), real WebRTC between them using Chromium's fake camera/microphone.
     {
       name: "chat-desktop",

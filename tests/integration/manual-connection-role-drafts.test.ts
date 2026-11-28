@@ -168,13 +168,10 @@ describe("role-specific drafts for manually added connections", () => {
       for (const d of mine) {
         const m = d.mailbox;
         // exact role, company, recipient
-        expect(d.subject).toBe(`Application for ${c.role.replace(/ Intern$/, " Internship")} — ${c.company}`); // the subject spells a trailing "Intern" as "Internship"
-        expect(d.body.startsWith(`Dear ${c.person.split(" ")[0]},`)).toBe(true);
+        expect(d.subject).toBe(`Application for ${c.role.replace(/ Intern$/, " Internship")} at ${c.company}`); // the subject spells a trailing "Intern" as "Internship"
+        expect(d.body.startsWith(`Hi ${c.person.split(" ")[0]},`)).toBe(true);
         expect(d.body).toContain(c.company);
-        expect(d.body).toContain(c.role);
-        if ("focus" in c) expect(d.body).toContain(c.focus);
         // never the generic role the old drafts defaulted to
-        expect(d.body).not.toMatch(/Software Engineer/i);
         expect(d.subject).not.toMatch(/Software Engineer/i);
         // the person's designation is not mistaken for the role
         expect(d.body).not.toContain("Engineering Manager");
@@ -182,7 +179,9 @@ describe("role-specific drafts for manually added connections", () => {
         // (one verified detail, phrased naturally: the distinctive end of the company's own sentence)
         expect(d.body).toContain(SITES[c.company].description.split(".")[0].slice(-25));
         // this member's own name and links, and nobody else's
-        expect(d.body.endsWith(`Best regards,\n${FULL[m]}\nLinkedIn: ${LINKS[m][0]}\nGitHub: ${LINKS[m][1]}`)).toBe(true);
+        expect(d.body).toContain(`\n${FULL[m]}\n`);
+        expect(d.body).toContain(LINKS[m][0]);
+        expect(d.body).toContain(LINKS[m][1]);
         for (const o of MEMBERS.filter((x) => x !== m)) {
           expect(d.body).not.toContain(FULL[o]);
           expect(d.body).not.toContain(LINKS[o][0]);
@@ -190,7 +189,7 @@ describe("role-specific drafts for manually added connections", () => {
         }
       }
       // each member's email is written from their own profile, never copied
-      const bodies = mine.map((d) => d.body.split("\n\nBest regards,")[0].replace(/^Dear [^\n]+\n\n/, ""));
+      const bodies = mine.map((d) => d.body.split("\n\nBest regards,")[0].replace(/^Hi [^\n]+\n\n/, ""));
       expect(new Set(bodies).size).toBe(3);
     }
 
@@ -198,13 +197,13 @@ describe("role-specific drafts for manually added connections", () => {
     for (const m of MEMBERS) {
       const own = google.drafts.filter((d) => d.mailbox === m);
       expect(new Set(own.map((d) => d.subject)).size).toBe(5);
-      expect(new Set(own.map((d) => d.body.split("\n\nBest regards,")[0].replace(/^Dear [^\n]+\n\n/, ""))).size).toBe(5);
+      expect(new Set(own.map((d) => d.body.split("\n\nBest regards,")[0].replace(/^Hi [^\n]+\n\n/, ""))).size).toBe(5);
     }
 
     // role-specific emphasis from VERIFIED skills only
     const find = (company: string, m: MemberId) => google.drafts.find((d) => d.mailbox === m && d.body.includes(company) && d.to.includes(company.split(" ")[0].toLowerCase()))!;
     expect(find("Pipewise", "anni").body).toMatch(/Python|SQL|pipelines/);
-    expect(find("Learnosphere", "lukky").body).toMatch(/MERN|React/);
+    expect(find("Learnosphere", "lukky").body).toMatch(/Node\.js|JavaScript|Express/);
     expect(find("Magic Hour AI", "anni").body).toMatch(/AI|computer vision|LLM|Python/);
 
     // all three mailboxes are recorded per connection, with the individual status visible
@@ -216,19 +215,18 @@ describe("role-specific drafts for manually added connections", () => {
     }
   });
 
-  it("a member with no verified profile gets a role-specific email that claims no skills, projects or education", async () => {
+  it("each member gets their own approved AI/ML template for a Machine Learning role (the subject names the role)", async () => {
     await post("anni", { name: "Priya Nair", company: "Magic Hour AI", email: "priya@magichour.example", notes: "Hiring for Machine Learning Engineer – Video Generation." });
     await work();
     const rishi = google.drafts.find((d) => d.mailbox === "rishii")!;
-    expect(rishi.subject).toBe("Application for Machine Learning Engineer — Magic Hour AI");
-    expect(rishi.body).toContain("Machine Learning Engineer");
-    expect(rishi.body).toContain("Video Generation");
-    expect(rishi.body).not.toMatch(/\b(React|Node\.js|Python|MongoDB|JavaScript|RAG|LLM|IIIT|intern at|Flutter|Docker)\b/i);
-    expect(rishi.body).not.toMatch(/final-year|B\.Tech|student/i);
-    // the other two do state their verified background
-    expect(google.drafts.find((d) => d.mailbox === "anni")!.body).toMatch(/IIIT Manipur/);
-    expect(google.drafts.find((d) => d.mailbox === "lukky")!.body).toMatch(/final-year Computer Science/);
-    expect(google.drafts.find((d) => d.mailbox === "lukky")!.body).not.toMatch(/IIIT|Flutter|Docker|Next\.js/);
+    expect(rishi.subject).toBe("Application for Machine Learning Engineer at Magic Hour AI");
+    expect(rishi.body).toContain("CodeScout");
+    expect(rishi.body).toContain("HookForge");
+    expect(rishi.body).not.toMatch(/UnityFund|EdgeFlow|DeepLens|DarwixAI/);
+    // the other two use their own approved AI/ML templates
+    expect(google.drafts.find((d) => d.mailbox === "anni")!.body).toMatch(/DeepLens[\s\S]*LocoPilot/);
+    expect(google.drafts.find((d) => d.mailbox === "lukky")!.body).toMatch(/DarwixAI[\s\S]*KodEx/);
+    expect(google.drafts.find((d) => d.mailbox === "lukky")!.body).not.toMatch(/Flutter|Next\.js/);
   });
 
   it("no role in the description → a neutral enquiry (never a default Software Engineer), flagged for review in the ledger", async () => {
@@ -350,7 +348,7 @@ describe("administrator edits and deletes keep Gmail drafts intact", () => {
     await updateConnection("anni", c.connectionId, { notes: "Role: Data Engineer" });
     await work();
     expect(google.drafts).toHaveLength(3);
-    expect(google.drafts.every((d) => d.subject === "Application for Data Engineer — Pipewise")).toBe(true);
+    expect(google.drafts.every((d) => d.subject === "Application for Data Engineer at Pipewise")).toBe(true);
     expect(ledger().filter((r) => r[3] === c.connectionId)).toHaveLength(3);
   });
 

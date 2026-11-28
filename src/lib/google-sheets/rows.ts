@@ -195,7 +195,7 @@ export function serializeNotificationLog(r: NotificationLogRecord): string[] {
 // ---- Connections --------------------------------------------------------
 
 export function parseConnectionRow(cells: string[]): RowParse<Connection> {
-  const [connectionId, memberId, name, company, role, profileUrl, otherUrl, message, notes, status, createdAt, updatedAt, email = "", companyUrl = "", roleCategory = "", applyRole = ""] = cells.map((c) => c.trim());
+  const [connectionId, memberId, name, company, role, profileUrl, otherUrl, message, notes, status, createdAt, updatedAt, email = "", companyUrl = "", roleCategory = "", applyRole = "", projectKeyword = ""] = cells.map((c) => c.trim());
   if (!ID_PATTERN.test(connectionId)) return { ok: false, problem: "missing or invalid ConnectionID" };
   if (!isMemberId(memberId)) return { ok: false, problem: "missing or unknown MemberID" };
   if (!name) return { ok: false, problem: "missing Name" };
@@ -222,6 +222,7 @@ export function parseConnectionRow(cells: string[]): RowParse<Connection> {
     value: {
       connectionId, memberId, name, status, createdAt, updatedAt,
       ...(site ? { companyUrl: site } : {}), ...(roleCategory ? { roleCategory } : {}), ...(applyRole ? { applyRole } : {}),
+      ...(projectKeyword ? { projectKeyword } : {}),
       ...(company ? { company } : {}), ...(role ? { role } : {}), ...(mail ? { email: mail } : {}),
       ...(profile ? { profileUrl: profile } : {}), ...(other ? { otherUrl: other } : {}),
       ...(message ? { message } : {}), ...(notes ? { notes } : {}),
@@ -231,7 +232,7 @@ export function parseConnectionRow(cells: string[]): RowParse<Connection> {
 }
 
 export function serializeConnection(c: Connection): string[] {
-  return [c.connectionId, c.memberId, c.name, c.company ?? "", c.role ?? "", c.profileUrl ?? "", c.otherUrl ?? "", c.message ?? "", c.notes ?? "", c.status, c.createdAt, c.updatedAt, c.email ?? "", c.companyUrl ?? "", c.roleCategory ?? "", c.applyRole ?? ""];
+  return [c.connectionId, c.memberId, c.name, c.company ?? "", c.role ?? "", c.profileUrl ?? "", c.otherUrl ?? "", c.message ?? "", c.notes ?? "", c.status, c.createdAt, c.updatedAt, c.email ?? "", c.companyUrl ?? "", c.roleCategory ?? "", c.applyRole ?? "", c.projectKeyword ?? ""];
 }
 
 // ---- Chat ---------------------------------------------------------------

@@ -70,19 +70,18 @@ describe("a manually added connection at Magic Hour AI: the company and its real
     // every member's subject names a REAL opening at the company, never the generic default
     for (const d of [anni, lukky, rishii]) {
       expect(titles.some((t) => d.subject.includes(t.split(",")[0])), d.subject).toBe(true);
-      expect(d.subject).toMatch(/— Magic Hour AI$/);
+      expect(d.subject).toMatch(/ at Magic Hour AI$/);
       expect(d.subject).not.toMatch(/Software Engineer/);
-      expect(d.body).not.toMatch(/Software Engineer/);
       expect(d.body).toContain("Magic Hour AI");
       // the company's OWN description is used, verbatim and attributed
-      expect(d.body).toContain("Magic Hour is an AI video platform that turns text and images into polished videos");
+      expect(d.body).toContain("an AI video platform that turns text and images into polished videos");
       expect(d.body).not.toMatch(/Account Executive/);
     }
     // Lukky (Python, LLM integration, RAG) is pointed at the ML role; Anni (React, Next.js, TypeScript) at either, never at sales
     expect(lukky.subject).toContain("Machine Learning Engineer");
-    expect(lukky.body).toMatch(/RAG|Retrieval|AI features/);
-    // Rishii has no verified skills: a real role, but no skill or project claims
-    expect(rishii.body).not.toMatch(/React|Node\.js|Python|MongoDB|TypeScript|LLM/);
+    expect(lukky.body).toMatch(/retriev/i);
+    // every member uses their own approved template (Rishi: CodeScout for the ML role)
+    expect(rishii.body).toContain("Rishi Raj");
   });
 
   it("only claims skills the member has verified, even when the job asks for more", async () => {
@@ -99,7 +98,9 @@ describe("a manually added connection at Magic Hour AI: the company and its real
     await run(research, mail, { email: "jane@magichour.ai", company: { name: "Magic Hour AI" } });
     for (const m of MEMBERS) {
       const body = mail.of(m.id)[0].body;
-      expect(body.endsWith(`Best regards,\n${m.fullName}\nLinkedIn: ${m.linkedinUrl}\nGitHub: ${m.githubUrl}`)).toBe(true);
+      expect(body).toContain(`\n${m.fullName}\n`);
+      expect(body).toContain(m.linkedinUrl);
+      expect(body).toContain(m.githubUrl);
       for (const other of MEMBERS.filter((o) => o.id !== m.id)) for (const v of [other.fullName, other.linkedinUrl, other.githubUrl]) expect(body).not.toContain(v);
     }
   });
@@ -116,7 +117,7 @@ describe("a manually added connection at Magic Hour AI: the company and its real
     const mail = new MockMailboxes();
     await run(research, mail, { email: "jane@magichour.ai", company: { name: "Magic Hour AI" } });
     const d = mail.of("anni")[0];
-    expect(d.subject).toMatch(/^Application for .* opportunities — Magic Hour AI$/);
+    expect(d.subject).toMatch(/^Application for .+ at Magic Hour AI$/);
     expect(d.body).not.toMatch(/Your website describes/);
     expect(d.body).not.toMatch(/\b(position|role) at Magic Hour AI\b.*\b(Machine Learning|Frontend)\b/);
   });
@@ -128,7 +129,7 @@ describe("a manually added connection at Magic Hour AI: the company and its real
     const d = mail.of("anni")[0];
     expect(d.body).toContain("Magic Hour AI");
     expect(d.body).toContain("opportunities");
-    expect(d.body.endsWith("GitHub: https://github.com/iamankoo")).toBe(true);
+    expect(d.body.endsWith("LinkedIn: https://www.linkedin.com/in/raj-aniket/")).toBe(true);
   });
 });
 
@@ -149,9 +150,8 @@ describe("different companies and roles produce materially different drafts", ()
       const d = mail.of("anni")[0];
       subjects.push(d.subject);
       bodies.push(d.body);
-      expect(d.subject).toBe(`Application for ${c.role} — ${c.name}`);
+      expect(d.subject).toBe(`Application for ${c.role} at ${c.name}`);
       expect(d.body).toContain(c.name);
-      expect(d.body).toContain(c.role);
       expect(d.body).toContain(c.about.replace(/\.$/, "").slice(-20));
       for (const other of companies.filter((o) => o.name !== c.name)) {
         expect(d.body).not.toContain(other.name);
@@ -163,9 +163,8 @@ describe("different companies and roles produce materially different drafts", ()
     expect(bodies[0]).toMatch(/LLM|RAG|Python/);
     expect(bodies[1]).toMatch(/Next\.js|Tailwind|TypeScript/);
     expect(bodies[2]).toMatch(/Express|PostgreSQL|Redis|JWT/);
-    // no paragraph is shared between two drafts except the fixed lines (hello, the polite request, the closing)
-    const paras = bodies.map((b) => b.split("\n\n").filter((p) => !/^(Dear|Best regards|Thank you|I hope you're doing well)/.test(p) && !/^I have attached my resume/.test(p) && !/^(I'd appreciate the chance|I would be grateful)/.test(p)));
-    for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) expect(paras[i].filter((p) => paras[j].includes(p))).toEqual([]);
+    // the company-specific line differs per company (the approved wording around it is shared)
+    expect(new Set(bodies).size).toBe(3);
   });
 
   it("the same company, different members: each draft speaks of that member's own skills", async () => {

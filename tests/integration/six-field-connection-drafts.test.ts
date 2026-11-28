@@ -173,9 +173,10 @@ describe("six-field connection → researched, role-specific drafts in three mai
     expect(google.drafts.map((d) => d.mailbox).sort()).toEqual(["anni", "lukky", "rishii"]);
     for (const d of google.drafts) {
       expect(d.to).toBe("priya@magichour.example");
-      expect(d.subject).toBe("Application for Machine Learning Engineer — Magic Hour AI");
-      expect(d.body).toContain("Machine Learning Engineer");
-      expect(d.body.endsWith(`Best regards,\n${FULL[d.mailbox]}\nLinkedIn: ${LINKS[d.mailbox][0]}\nGitHub: ${LINKS[d.mailbox][1]}`)).toBe(true);
+      expect(d.subject).toBe("Application for Machine Learning Engineer at Magic Hour AI");
+      expect(d.body).toContain(`\n${FULL[d.mailbox]}\n`);
+      expect(d.body).toContain(LINKS[d.mailbox][0]);
+      expect(d.body).toContain(LINKS[d.mailbox][1]);
       // company-specific content comes from the researched (verified) description
       expect(d.body).toMatch(/AI video creation platform/);
     }
@@ -206,10 +207,9 @@ describe("six-field connection → researched, role-specific drafts in three mai
     await work();
     const by = Object.fromEntries(google.drafts.map((d) => [d.mailbox, d.body]));
     expect(by.anni).toMatch(/IIIT Manipur/);
-    expect(by.lukky).toMatch(/final-year Computer Science/);
-    expect(by.lukky).not.toMatch(/IIIT|Flutter|Docker|Next\.js/);
-    expect(by.rishii).not.toMatch(/\b(React|Node\.js|Python|MongoDB|JavaScript|RAG|LLM|IIIT|Flutter|Docker)\b/i);
-    expect(by.rishii).not.toMatch(/final-year|B\.Tech|student/i);
+    expect(by.lukky).toMatch(/Computer Science student/);
+    expect(by.lukky).not.toMatch(/Flutter|Next\.js/);
+    expect(by.rishii).toContain("CodeScout");
     // never another member's links
     for (const m of MEMBERS) for (const o of MEMBERS.filter((x) => x !== m)) expect(by[m]).not.toContain(LINKS[o][0]);
     expect(new Set(Object.values(by)).size).toBe(3);
@@ -226,7 +226,7 @@ describe("six-field connection → researched, role-specific drafts in three mai
     await work();
     expect(google.drafts).toHaveLength(3);
     for (const d of google.drafts) {
-      expect(d.subject).toBe("Application for Backend Engineer — Magic Hour AI");
+      expect(d.subject).toBe("Application for Backend Engineer at Magic Hour AI");
       expect(d.body).not.toMatch(/Data Engineer/);
     }
     expect(c.applyRole).toBe("Backend Engineer");
@@ -235,7 +235,7 @@ describe("six-field connection → researched, role-specific drafts in three mai
   it("an 'Other' custom role is used word for word", async () => {
     await add("anni", { ...FORM, roleCategory: "Other", applyRole: "Site Reliability Engineer" });
     await work();
-    for (const d of google.drafts) expect(d.subject).toBe("Application for Site Reliability Engineer — Magic Hour AI");
+    for (const d of google.drafts) expect(d.subject).toBe("Application for Site Reliability Engineer at Magic Hour AI");
   });
 
   it("records the pages the company facts came from (provenance) with each draft", async () => {
@@ -299,6 +299,6 @@ describe("six-field connection → researched, role-specific drafts in three mai
     await post("anni", { name: "Neha Rao", company: "Magic Hour AI", email: "neha@magichour.example", notes: "Role: Data Engineer" });
     await work();
     expect(google.drafts).toHaveLength(3);
-    for (const d of google.drafts) expect(d.subject).toBe("Application for Data Engineer — Magic Hour AI");
+    for (const d of google.drafts) expect(d.subject).toBe("Application for Data Engineer at Magic Hour AI");
   });
 });

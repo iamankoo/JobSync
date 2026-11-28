@@ -59,6 +59,9 @@ const DOMAIN_STATUS: Record<DomainErrorCode, number> = {
   resume_name_taken: 409,
   resume_not_pdf: 400,
   member_files_unavailable: 503,
+  project_limit: 409,
+  project_not_found: 404,
+  projects_unavailable: 503,
 };
 
 const SHEETS_STATUS: Record<SheetsErrorCode, number> = {

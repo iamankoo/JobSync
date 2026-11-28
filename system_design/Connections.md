@@ -48,7 +48,7 @@ ConnectionsBrowser ◄── GET /api/connections (listConnections) ; per-row dr
 ## 4. Data flow and dependencies
 
 - Connections tab columns A–L: `ConnectionID, MemberID, Name, Company, Role, ProfileUrl, OtherUrl, Message, Notes, Status, CreatedAt, UpdatedAt`;
-  optional M–P: `Email, CompanyUrl, RoleCategory, ApplyRole` (`TABS.connections`). Status is one of `CONNECTION_STATUSES` (`Not Connected`, `Connected`, `Messaged`, `Reply`; `src/types/domain.ts`).
+  optional M–Q: `Email, CompanyUrl, RoleCategory, ApplyRole, ProjectKeyword` (Q = free-text Project Keywords; see [Project Library](Project_Library.md)) (`TABS.connections`). Status is one of `CONNECTION_STATUSES` (`Not Connected`, `Connected`, `Messaged`, `Reply`; `src/types/domain.ts`).
 - Gmail drafts are keyed by `contact:<ConnectionID>:<member>` in `NF_Drafts`; the owner, id and CreatedAt never change on edit, so drafts are
   never repeated.
 - Pasted rows: a row with an EMPTY ConnectionID and a valid e-mail gets a new id, the owner of the nearest valid Connection above, a name from

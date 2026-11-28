@@ -3,7 +3,7 @@ import { setSheetsRetryDeadline } from "@/lib/google-sheets/client";
 import { ApolloPool, enabledApolloAccounts } from "./apollo-pool";
 import { loadNetworkFinderConfig, type NetworkFinderConfig } from "./config";
 import { ApolloPoolExhausted, ProviderError } from "./errors";
-import { existingConnections, existingDraftDeps, existingJobs, existingResumes, existingSentTrackerDeps, teamNotifier } from "./gateways";
+import { existingConnections, existingDraftDeps, existingJobs, existingProjects, existingResumes, existingSentTrackerDeps, teamNotifier } from "./gateways";
 import { PoliteFetcher } from "./http/polite-fetch";
 import { recheckCompanyJobs, runBatchTick, runDailyJobSearch, runPendingDrafts, type DailyKindReport, type PipelineDeps, type TickResult } from "./pipeline";
 import { createApolloProvider } from "./providers/apollo";
@@ -109,6 +109,7 @@ export function buildRealDeps(config: NetworkFinderConfig = loadNetworkFinderCon
     selections: stores.selections,
     drafts: existingDraftDeps(),
     resumes: existingResumes,
+    projects: existingProjects,
     notifier: teamNotifier,
     connections: existingConnections,
     // The sidebar's Outreach Import switch: OFF = Connections imported from the Outreach Database are not drafted (manual ones are).

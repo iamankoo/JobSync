@@ -64,7 +64,7 @@ test("create, view details, change status, edit, persist, delete (six-field form
   const dialog = page.getByRole("dialog");
 
   // exactly the six fields; the removed ones are gone
-  await expect(dialog.locator('label, [id$="-role-label"]')).toHaveText([/^Person Name/, /^Person Designation/, /^Person Email/, /^Company Name/, /^Company URL/, /^Role to Apply/]);
+  await expect(dialog.locator('label, [id$="-role-label"]')).toHaveText([/^Person Name/, /^Person Designation/, /^Person Email/, /^Company Name/, /^Company URL/, /^Role to Apply/, /^Project Keywords/]);
   for (const gone of [/LinkedIn/, /Other profile/, /Message to send/, /^Notes/, /^Status/]) await expect(dialog.getByLabel(gone)).toHaveCount(0);
 
   // validation first: nothing is saved while a required value is missing or invalid
@@ -175,7 +175,7 @@ test("create, view details, change status, edit, persist, delete (six-field form
   await page.getByRole("dialog").getByRole("button", { name: "Edit Priya Sharma" }).click();
   const edit = page.getByRole("dialog", { name: "Edit connection" });
   await expect(edit).toBeVisible();
-  await expect(edit.locator('label, [id$="-role-label"]')).toHaveText([/^Person Name/, /^Person Designation/, /^Person Email/, /^Company Name/, /^Company URL/, /^Role to Apply/]);
+  await expect(edit.locator('label, [id$="-role-label"]')).toHaveText([/^Person Name/, /^Person Designation/, /^Person Email/, /^Company Name/, /^Company URL/, /^Role to Apply/, /^Project Keywords/]);
   for (const gone of [/LinkedIn/, /Other profile/, /Message to send/, /^Notes/, /^Status/]) await expect(edit.getByLabel(gone)).toHaveCount(0);
   await expect(edit.getByLabel(/^Person Email/)).toHaveValue("priya@acme.example");
   await expect(edit.getByLabel(/^Company URL/)).toHaveValue("https://acme.com/");

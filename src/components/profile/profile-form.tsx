@@ -14,7 +14,9 @@ import { AdminReset } from "./admin-reset";
 import { GmailCard } from "./gmail-card";
 import { PhotoCard } from "./photo-card";
 import { PhotosCard } from "./photos-card";
+import { ProjectsCard } from "./projects-card";
 import { ResumesCard } from "./resumes-card";
+import type { Project } from "@/lib/projects/types";
 import { EMAIL_MAX } from "@/lib/validation/connections";
 import { PROFILE_HANDLE_MAX, profileSchema } from "@/lib/validation/profile";
 
@@ -39,6 +41,8 @@ interface Props {
   resumes?: ResumeInfo[] | null;
   /** The private Photos library (separate from the professional photo). */
   photos?: LibraryPhotoInfo[] | null;
+  /** The member's Project Library (My Projects); null while the MemberProjects tab does not exist. */
+  projects?: Project[] | null;
   gmail?: UnlockedProfile["gmail"];
   /** Anni (administrator): shows Reset Passwords. */
   isAdmin?: boolean;
@@ -47,7 +51,7 @@ interface Props {
 }
 
 /** The unlocked Profile: the member edits their own details (validated with the SAME schema the server enforces). */
-export function ProfileForm({ member, profile, resumes = null, photos = null, gmail, isAdmin = false, onSelfReset = () => undefined, timeZone = "UTC" }: Props) {
+export function ProfileForm({ member, profile, resumes = null, photos = null, projects = null, gmail, isAdmin = false, onSelfReset = () => undefined, timeZone = "UTC" }: Props) {
   const uid = useId();
   const [values, setValues] = useState<Values>(pick(profile));
   const [saved, setSaved] = useState<Values>(pick(profile));
@@ -141,6 +145,7 @@ export function ProfileForm({ member, profile, resumes = null, photos = null, gm
       <PhotoCard member={member} enabled={resumes !== null} />
       <PhotosCard initial={photos} timeZone={timeZone} />
       <ResumesCard initial={resumes} timeZone={timeZone} />
+      <ProjectsCard initial={projects} />
       {gmail && <GmailCard gmail={gmail} />}
       {isAdmin && <AdminReset me={member.id} onSelfReset={onSelfReset} />}
     </div>

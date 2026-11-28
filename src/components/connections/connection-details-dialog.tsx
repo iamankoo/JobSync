@@ -89,6 +89,9 @@ export function ConnectionDetailsDialog({ c, mine, canManage = mine, timeZone, b
           <Field label="Role to apply">
             {c.applyRole ? <span data-testid="connection-apply-role">{c.applyRole}{c.roleCategory ? <span className="text-muted"> ({c.roleCategory})</span> : null}</span> : "—"}
           </Field>
+          <Field label="Project keywords">
+            {c.projectKeyword ? <span data-testid="connection-project-keyword">{c.projectKeyword}</span> : "—"}
+          </Field>
           <Field label="Company URL">
             {c.companyUrl ? (
               <a href={c.companyUrl} target="_blank" rel="noopener noreferrer" className="break-all text-electric-soft hover:underline" data-testid="connection-company-url">

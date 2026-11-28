@@ -57,6 +57,8 @@ export interface OutreachContact {
   duplicateGroup: string;
   salutationName: string;
   companyReference: string;
+  /** Optional Master Contacts column "ProjectKeyword" (free text); copied to the Connection's Project Keywords when present. */
+  projectKeyword?: string;
   /** 2-based sheet row number in Master Contacts. */
   sheetRow: number;
 }

@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import { Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { createManualConnectionSchema, EMAIL_MAX, updateConnectionSchema } from "@/lib/validation/connections";
+import { createManualConnectionSchema, EMAIL_MAX, PROJECT_KEYWORD_MAX, updateConnectionSchema } from "@/lib/validation/connections";
 import { createConnectionRequest, updateConnectionRequest } from "@/lib/client/api";
 import { CUSTOM_ROLE_MAX, isRoleCategory, suggestApplyRole } from "@/lib/connections/apply-role";
 import { RolePicker } from "./role-picker";
@@ -15,10 +15,10 @@ import type { Connection } from "@/types/domain";
  * (a category plus the final role, so two controls). Add and Edit are this same component. Historical fields (message, notes,
  * profile links) are not editable here and are never sent, so saving an old record leaves them untouched.
  */
-type Field = "name" | "role" | "email" | "company" | "companyUrl" | "roleCategory" | "applyRole";
+type Field = "name" | "role" | "email" | "company" | "companyUrl" | "roleCategory" | "applyRole" | "projectKeyword";
 type Values = Record<Field, string>;
 
-const EMPTY: Values = { name: "", role: "", email: "", company: "", companyUrl: "", roleCategory: "", applyRole: "" };
+const EMPTY: Values = { name: "", role: "", email: "", company: "", companyUrl: "", roleCategory: "", applyRole: "", projectKeyword: "" };
 
 /** An old record has no Role to Apply: what its notes said is offered as a starting point only (nothing is saved until the member saves). */
 function legacySuggestion(c: Connection) {
@@ -27,7 +27,7 @@ function legacySuggestion(c: Connection) {
 }
 
 function fromConnection(c: Connection): { values: Values; suggested: boolean } {
-  const base: Values = { name: c.name, role: c.role ?? "", email: c.email ?? "", company: c.company ?? "", companyUrl: c.companyUrl ?? "", roleCategory: c.roleCategory ?? "", applyRole: c.applyRole ?? "" };
+  const base: Values = { name: c.name, role: c.role ?? "", email: c.email ?? "", company: c.company ?? "", companyUrl: c.companyUrl ?? "", roleCategory: c.roleCategory ?? "", applyRole: c.applyRole ?? "", projectKeyword: c.projectKeyword ?? "" };
   if (c.roleCategory && c.applyRole) return { values: base, suggested: false };
   const s = legacySuggestion(c);
   return s ? { values: { ...base, roleCategory: s.category, applyRole: s.role }, suggested: true } : { values: { ...base, roleCategory: "", applyRole: "" }, suggested: false };
@@ -74,8 +74,9 @@ export function ConnectionForm({ connection, onSaved, onCancel }: { connection?:
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (busy) return;
-    // Only these seven keys are ever sent: old records keep their historical message / notes / links.
-    const body = { name: values.name, role: values.role, email: values.email, company: values.company, companyUrl: values.companyUrl, roleCategory: values.roleCategory, applyRole: values.applyRole };
+    // Only these eight keys are ever sent: old records keep their historical message / notes / links. The keyword is always sent with its
+    // current value (loaded from the record), so saving any other field can never erase it; only the member emptying the box clears it.
+    const body = { name: values.name, role: values.role, email: values.email, company: values.company, companyUrl: values.companyUrl, roleCategory: values.roleCategory, applyRole: values.applyRole, projectKeyword: values.projectKeyword };
     const parsed = connection ? updateConnectionSchema.safeParse(body) : createManualConnectionSchema.safeParse(body);
     if (!parsed.success) {
       const next: Partial<Record<Field, string>> = {};
@@ -134,6 +135,12 @@ export function ConnectionForm({ connection, onSaved, onCancel }: { connection?:
           {errors.roleCategory && <p id={`${id("roleCategory")}-error`} className="mt-1.5 text-sm text-red-300">{errors.roleCategory}</p>}
           {errors.applyRole && <p id={`${id("applyRole")}-error`} className="mt-1.5 text-sm text-red-300">{errors.applyRole}</p>}
           {suggested && <p className="mt-1.5 text-xs text-muted" data-testid="role-suggestion">Suggested from this connection&apos;s earlier notes. Check it, then save.</p>}
+        </div>
+        <div className="sm:col-span-2">
+          <Labeled id={id("projectKeyword")} label="Project Keywords" error={errors.projectKeyword}>
+            <input {...aria("projectKeyword")} value={values.projectKeyword} onChange={set("projectKeyword")} maxLength={PROJECT_KEYWORD_MAX} autoComplete="off" placeholder="e.g. Voice AI, RAG, Backend Engineering" className={`${input} h-11`} />
+          </Labeled>
+          <p className="mt-1.5 text-xs text-muted">Free text, separated by commas. Used to pick which of your saved projects fit this company.</p>
         </div>
       </div>
       {formError && (

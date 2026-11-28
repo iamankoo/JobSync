@@ -34,6 +34,8 @@ const READERS: Record<TabKey, () => Promise<{ items: unknown[]; issues: unknown[
   callSignals: readCallSignalsLocated,
   // Profile upload metadata: counted only.
   memberFiles: async () => ({ items: await readTable("memberFiles"), issues: [] }),
+  // Project Library (Profile -> My Projects): counted only.
+  memberProjects: async () => ({ items: await readTable("memberProjects"), issues: [] }),
   // Network Finder state: counted only (token cells are never returned).
   nfGmailAccounts: async () => ({ items: await readTable("nfGmailAccounts"), issues: [] }),
   nfDrafts: async () => ({ items: await readTable("nfDrafts"), issues: [] }),

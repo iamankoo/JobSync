@@ -90,6 +90,7 @@ export function connectionInputFor(c: OutreachContact): CreateConnectionInput {
     ...(url ? { companyUrl: url } : {}),
     roleCategory: map.roleCategory,
     applyRole: map.applyRole,
+    ...(c.projectKeyword?.trim() ? { projectKeyword: c.projectKeyword.trim().slice(0, 200) } : {}),
     notes: lines.join("\n").slice(0, 2000),
     status: "Not Connected",
   } as CreateConnectionInput;

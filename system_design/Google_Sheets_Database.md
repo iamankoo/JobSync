@@ -6,7 +6,7 @@ All data lives in two Google spreadsheets, accessed with one service account (`G
 
 1. **Production "JobSync Database"** (`GOOGLE_SHEETS_SPREADSHEET_ID`) — tabs defined in `TABS` (`src/lib/google-sheets/schema.ts`):
    `Jobs`, `Applications`, `Members`, `Activity`, `PushSubscriptions`, `NotificationLog`, `Connections`, `ChatMessages`, `ChatFiles`,
-   `ChatReads`, `CallSignals`, `MemberFiles`, and the Network Finder / Gmail tabs `NF_GmailAccounts`, `NF_Drafts`, `NF_Companies`, `NF_Queue`,
+   `ChatReads`, `CallSignals`, `MemberFiles`, `MemberProjects` (Project Library, see [Project Library](Project_Library.md)), and the Network Finder / Gmail tabs `NF_GmailAccounts`, `NF_Drafts`, `NF_Companies`, `NF_Queue`,
    `NF_State`, `NF_Selections`. Optional tabs/columns degrade gracefully (the feature is off) when missing.
 2. **Outreach Database** (`OUTREACH_SPREADSHEET_ID`, must differ from production) — `Master Contacts`, `Priority Contacts` (optional),
    `Added in Outreach Emails` (tracking), `Outreach Daily Counters`, `Outreach State` (locks, milestones, counting start, **the Outreach Import

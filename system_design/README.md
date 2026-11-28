@@ -24,6 +24,7 @@ One feature per file. Every path and function name below was checked against the
 | [Network Finder and Job Search](Network_Finder_and_Job_Search.md) | The Network Finder cron: daily job search, job alerts, sent tracking, (off by default) contact discovery |
 | [Group Chat](Group_Chat.md) | `/group-chat`: messages, files, voice notes, audio/video calls |
 | [Profile](Profile.md) | `/profile`: Profile Lock password, details, photos, resumes, Gmail card, admin reset |
+| [Project Library and Project Keywords](Project_Library.md) | Profile -> My Projects (30 per member), the Connection's Project Keywords (column Q), the deterministic project matcher (not yet used by emails) |
 | [Notifications](Notifications.md) | Web Push: per-event pushes, 100-Connection milestones, the (inactive) daily 10 AM / 10 PM slots |
 | [Cron and Automation](Cron_and_Automation.md) | Every `/api/cron/*` endpoint, the outreach cycle, locks, budgets, the 10-minute runner |
 | [Google Sheets Database](Google_Sheets_Database.md) | Both spreadsheets, every tab, the client/table/cache/lock layers |

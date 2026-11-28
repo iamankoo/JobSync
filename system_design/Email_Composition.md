@@ -8,6 +8,18 @@ website and careers board say. An optional LLM writer (NVIDIA Nemotron, `NEMOTRO
 its text fails validation, a deterministic template fill is used. Bodies are 100–150 words (`MIN_WORDS`/`MAX_WORDS`), hard line breaks inside a
 paragraph are reflowed, and the member's signature is appended when configured.
 
+### Approved fixed templates (Project Library release)
+
+When the role is known, the body is NOT written by the LLM: it is the member's approved fixed template for the role family (AI/ML or SDE), six
+in all (`src/config/fixed-email-templates.ts`, assembled by `src/lib/network-finder/fixed-template.ts`). Only the greeting name ("Hi <first
+name>," or "Hi Hiring Team,"), the company, the role, one verified company-specific phrase and - for a Connection with matching Project
+Keywords - the project section change (see [Project Library](Project_Library.md)). The subject is "Application for <role> at <company>". A
+neutral enquiry (role unknown) keeps the older claim-free wording described below. The legacy composer, the Nemotron writer and the ten role
+templates remain in the code for the neutral enquiry and the plan, but no longer write role-based bodies.
+
+The pre-send check (`src/lib/outreach/draft-check.ts`, sending is disabled) accepts these drafts: "Hi <name>," (legacy "Dear <name>," drafts are
+still valid), up to `FIXED_TEMPLATE_MAX_WORDS` (350) words, and the role may be named in the subject. Everything else it checks is unchanged.
+
 ## 2. Source files and functions
 
 | File | Functions / role |

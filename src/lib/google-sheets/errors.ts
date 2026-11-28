@@ -52,7 +52,10 @@ export type DomainErrorCode =
   | "resume_limit"
   | "resume_name_taken"
   | "resume_not_pdf"
-  | "member_files_unavailable";
+  | "member_files_unavailable"
+  | "project_limit"
+  | "project_not_found"
+  | "projects_unavailable";
 
 export class DomainError extends Error {
   constructor(

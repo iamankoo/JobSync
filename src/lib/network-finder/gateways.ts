@@ -5,6 +5,7 @@ import { MAX_ATTACHMENT_BYTES, type ResumeLookup } from "@/lib/gmail/attachment"
 import { planResume } from "@/config/resume-map";
 import { onSheetsClientReset } from "@/lib/google-sheets/client";
 import { listResumes, loadResume } from "@/lib/google-sheets/member-files-service";
+import { listProjects } from "@/lib/google-sheets/projects-service";
 import { notifyMember } from "@/lib/push/notify";
 import { nowIso } from "@/lib/utils/time";
 import type { BatchNotifier, DraftStepDeps } from "./pipeline";
@@ -84,6 +85,12 @@ const RESUME_CACHE_TTL_MS = 10 * 60_000;
 const RESUME_CACHE_MAX = 24;
 const resumeCache = new Map<string, { at: number; fileName: string; bytes: Uint8Array }>();
 onSheetsClientReset(() => resumeCache.clear());
+
+/**
+ * The member's OWN saved projects (a read scoped to the member id, so another member's library is never returned). Used for drafting only when a
+ * Connection has Project Keywords; a missing MemberProjects tab is null (= none), and a failed read makes the caller use the fixed template.
+ */
+export const existingProjects = (memberId: MemberId) => listProjects(memberId);
 
 export const existingResumes: ResumeLookup = async (member, roleTitle) => {
   const memberId = member as MemberId;

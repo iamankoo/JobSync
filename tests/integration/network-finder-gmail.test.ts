@@ -119,7 +119,9 @@ describe("drafts land in each member's REAL Gmail module path (mock Google)", ()
     for (const d of google.drafts.slice(3)) expect(decode(d.raw).head).toContain("To: sam.founder@mock1.example.test");
     // Each draft carries ITS member's identity and links (and optional extra signature) — never another member's.
     const lukkyBody = decode(google.drafts[1].raw).body;
-    expect(lukkyBody).toMatch(/Best regards,\r?\nLakshya Singh\r?\nLinkedIn: https:\/\/www\.linkedin\.com\/in\/lakshya-singh-243510302\/\r?\nGitHub: https:\/\/github\.com\/lukkydiwan/);
+    expect(lukkyBody).toMatch(/\r?\nLakshya Singh\r?\n/);
+    expect(lukkyBody).toContain("https://www.linkedin.com/in/lakshya-singh-243510302/");
+    expect(lukkyBody).toContain("https://github.com/lukkydiwan");
     expect(lukkyBody).toMatch(/-- \r?\nLukky K\. \| linkedin\.example\.test\/lukky$/);
     // The old free-text profile setting is not copied into emails (only verified structured facts are used).
     expect(lukkyBody).not.toContain("React Native expense app");

@@ -157,6 +157,11 @@ export interface Connection {
   roleCategory?: string;
   /** Role to Apply: the final specific/custom role. The authoritative role for research and drafts. Absent on historical records. */
   applyRole?: string;
+  /**
+   * Project Keywords: free text such as "Voice AI, RAG" (comma separated). Compared with the member's saved project keywords to pick which
+   * projects an email may mention (src/lib/projects/matching.ts). Optional; absent on every older record. Stored in Connections column Q.
+   */
+  projectKeyword?: string;
   /** LinkedIn / profile URL (http/https only). */
   profileUrl?: string;
   /** Any other useful profile or contact URL (http/https only). */

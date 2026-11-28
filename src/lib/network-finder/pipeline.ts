@@ -15,7 +15,9 @@ import { asEmailJob, type CompanyResearch, type CompanyResearcher } from "./comp
 import { evaluateJob, REGIONS, sourceTier, TIER_RANK, type EvalContext } from "./job-eligibility";
 import { LAST_WINDOW } from "./job-recency";
 import { queueJobAlert, type AlertSender } from "./job-alerts";
-import { assembleEmail, buildEmailPlan, cleanParagraphs, composeFallback, jobsForCompany, validateEmail, type EmailJob } from "./email-composer";
+import { assembleEmail, buildEmailPlan, composeFallback, jobsForCompany, type EmailJob } from "./email-composer";
+import { composeFixedEmail } from "./fixed-template";
+import type { Project } from "@/lib/projects/types";
 import { inferPattern, predictEmail, type PatternEvidence } from "./email-pattern";
 import { ApolloPoolExhausted, ProviderError } from "./errors";
 import type { ConnectionsGateway, JobsGateway } from "./gateways";
@@ -81,6 +83,11 @@ export interface PipelineDeps {
    * with attachments enabled. Absent = no draft ever carries an attachment.
    */
   resumes?: ResumeLookup;
+  /**
+   * The member's OWN saved projects (Profile -> My Projects), read only when a Connection has Project Keywords. null = none / unavailable. Absent
+   * or failing = the member's fixed template is used as approved (never a failed draft).
+   */
+  projects?: (memberId: MemberId) => Promise<Project[] | null>;
   /** Reads a company's own website and careers board for the email writer (verified facts and real openings only). */
   research?: CompanyResearcher;
   queue: WorkQueue<CompanyTask>;
@@ -428,6 +435,8 @@ export interface DraftTarget {
    * the role. The draft then names that role, researches the company, and never falls back to a default role.
    */
   manual?: { notes?: string; message?: string; applyRole?: string };
+  /** The Connection's Project Keywords (optional). Blank = the fixed template as approved. */
+  projectKeyword?: string;
 }
 
 const GENERIC_TITLE_WORDS = new Set(["engineer", "developer", "intern", "internship", "software", "engineering", "associate", "junior", "senior"]);
@@ -454,8 +463,7 @@ export function matchingBoardJob(title: string, jobs: readonly JobCandidate[]): 
  * body within it → validation (falls back to the deterministic template fill if anything is off) → the member's
  * signature with their LinkedIn/GitHub. Never sends. Already-created/sent drafts are skipped (ledger).
  */
-export async function draftForContact(deps: Pick<PipelineDeps, "config" | "brain" | "drafts"> & Partial<Pick<PipelineDeps, "jobs" | "research" | "resumes">>, t: DraftTarget): Promise<MemberDraftOutcome[]> {
-  const brain = brainOf(deps);
+export async function draftForContact(deps: Pick<PipelineDeps, "config" | "brain" | "drafts"> & Partial<Pick<PipelineDeps, "jobs" | "research" | "resumes" | "projects">>, t: DraftTarget): Promise<MemberDraftOutcome[]> {
   // The company's real openings already in Jobs. Each member gets the opening that fits THEIR verified skills.
   const known: EmailJob[] = [];
   // A manual connection names its own role: the Jobs sheet is not consulted (and not read) for it.
@@ -481,7 +489,7 @@ export async function draftForContact(deps: Pick<PipelineDeps, "config" | "brain
       createDraft: deps.drafts!.createDraft,
       isConnected: deps.drafts!.isConnected,
       ledger: deps.drafts!.ledger,
-      compose: async (memberId, memberName) => {
+      compose: async (memberId) => {
         let job: EmailJob | undefined;
         let r: CompanyResearch | undefined;
         let review: string | undefined;
@@ -519,22 +527,30 @@ export async function draftForContact(deps: Pick<PipelineDeps, "config" | "brain
           ...(job ? { job } : {}),
           ...(neutral ? { neutral: true } : {}),
         });
-        let body: string | null = null;
-        // A neutral enquiry is never handed to the writer: nothing in it may drift into a role the member did not name.
-        if (!neutral) try {
-          const d = await brain.writeDraft({
-            kind: job ? "job_application" : "outreach",
-            member: { id: memberId, name: memberName, ...(deps.config.profiles[memberId] ? { profile: deps.config.profiles[memberId] } : {}) },
-            company: { name: t.company.name, ...(t.company.website ? { website: t.company.website } : {}), ...(t.company.description ? { description: t.company.description.slice(0, 400) } : {}) },
-            person: { name: t.name, title: t.title },
-            plan,
+        let body: string;
+        let subject = plan.subject;
+        let projectNote: string | undefined;
+        if (neutral) {
+          // A neutral enquiry (role unknown) keeps its own claim-free wording: no approved template says anything about a role.
+          body = assembleEmail(plan, composeFallback(plan));
+        } else {
+          // The member's approved fixed template (AI/ML or SDE by role). Only when the Connection has Project Keywords is the member's own
+          // Project Library read, and only the project section can change (see fixed-template.ts).
+          const keyword = t.projectKeyword?.trim() ?? "";
+          const library = keyword && deps.projects ? await deps.projects(memberId).catch(() => null) : null;
+          const email = composeFixedEmail({
+            memberId,
+            company: t.company.name,
+            ...(plan.companyContext ? { companyContext: plan.companyContext } : {}),
+            recipientName: t.name,
+            ...(job ? { jobTitle: job.title, internship: Boolean(job.internship), ...(job.focus ? { roleFocus: job.focus } : {}) } : {}),
+            ...(keyword ? { projectKeyword: keyword } : {}),
+            library,
           });
-          body = assembleEmail(plan, cleanParagraphs(d.body.split(/\n\s*\n/), plan.member.fullName));
-          if (validateEmail(body, plan).length) body = null;
-        } catch {
-          body = null; // writer unavailable or invalid → the deterministic template fill below
+          body = email.body;
+          subject = email.subject;
+          if (keyword) projectNote = email.projectSource === "library" ? `projects: ${email.projects.join(" + ")} (from keyword "${keyword.slice(0, 80)}")` : `projects: fixed template (${email.keptFixedBecause ?? "no match"})`;
         }
-        body ??= assembleEmail(plan, composeFallback(plan));
         // The member's mapped resume (manual connections only). Never a guess: unmapped / missing / unreadable = no attachment + a review flag.
         let attachment: DraftAttachment | undefined;
         let resumeNote: string | undefined;
@@ -549,7 +565,8 @@ export async function draftForContact(deps: Pick<PipelineDeps, "config" | "brain
           else if (found.status === "unreadable") flag(`the mapped resume could not be read (${found.reason})`);
         }
         const signature = deps.config.signatures?.[memberId];
-        return { subject: plan.subject, body: signature ? `${body}\n\n-- \n${signature}` : body, ...(review ? { review } : {}), ...(resumeNote ? { note: resumeNote } : {}), ...(attachment ? { attachment } : {}) };
+        const note = [resumeNote, projectNote].filter(Boolean).join("; ");
+        return { subject, body: signature ? `${body}\n\n-- \n${signature}` : body, ...(review ? { review } : {}), ...(note ? { note } : {}), ...(attachment ? { attachment } : {}) };
       },
     },
   );
@@ -892,6 +909,7 @@ export async function runPendingDrafts(deps: PipelineDeps, options: { days?: num
           ...(c.email ? { email: c.email } : {}),
           company: companyOf(c),
           ...(isNetworkFinderEntry(c) ? {} : { manual: { ...(c.notes ? { notes: c.notes } : {}), ...(c.message ? { message: c.message } : {}), ...(c.applyRole ? { applyRole: c.applyRole } : {}) } }),
+          ...(c.projectKeyword ? { projectKeyword: c.projectKeyword } : {}),
         });
     result.checked += 1;
     result.remaining -= 1;
