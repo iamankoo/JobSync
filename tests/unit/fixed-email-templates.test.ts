@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FIXED_EMAIL_TEMPLATES } from "@/config/fixed-email-templates";
 import { MEMBERS, type MemberId } from "@/config/members";
-import { categoryForRole, companyDetail, composeFixedEmail, MAX_PROJECT_WORDS, renderProject, validateFixedEmail, type FixedEmailInput } from "@/lib/network-finder/fixed-template";
+import { categoryForRole, companyDetail, composeFixedEmail, renderProject, validateFixedEmail, type FixedEmailInput } from "@/lib/network-finder/fixed-template";
 import type { Project } from "@/lib/projects/types";
 
 /**
@@ -37,7 +37,7 @@ const APPROVED: Record<string, Expected> = {
       "LocoPilot: Engineered an autonomous multi-agent AI software engineer that converts natural-language requirements into code. Integrated LangGraph, MCP servers, GitHub APIs, and persistent memory to support code generation, self-healing workflows, and automated PR generation.",
     ],
     outro: [
-      "I've also solved 650+ DSA problems on CodeChef, achieving a peak rating of 1800 (4-star). This has helped me develop strong problem-solving skills. Alongside my AI/ML experience, I also have strong backend engineering skills and experience building reliable APIs and backend systems.",
+      "I've also solved 650+ DSA problems on CodeChef, achieving a peak rating of 1800 (4-star). This has helped me develop strong problem-solving skills. I ranked 88th in Bajaj HackRx 2025 among approximately 10,000 teams and cleared the initial rounds of the Smart India Hackathon twice. Alongside my AI/ML experience, I also have strong backend engineering skills and experience building reliable APIs and backend systems.",
       `I was particularly interested in Acme Labs because of ${DETAIL}. I'd love to explore an AI Engineering or Applied AI opportunity with your team.`,
       ATTACH("AI-focused"),
     ],
@@ -55,7 +55,7 @@ const APPROVED: Record<string, Expected> = {
       "JobSync: Developed a job-search and personalized outreach automation platform that researches companies, identifies relevant opportunities, selects role-specific resumes, and generates personalized Gmail drafts. Integrated company research, profile data, resume mapping, and outreach workflows to streamline the job application process while keeping email sending under manual control.",
     ],
     outro: [
-      "I've solved 650+ DSA problems on CodeChef, achieving a peak rating of 1800 (4-star), which has strengthened my problem-solving abilities. Alongside my backend engineering experience, I also have experience building AI/ML applications, working with LLMs, RAG pipelines, and multi-agent systems.",
+      "I've solved 650+ DSA problems on CodeChef, achieving a peak rating of 1800 (4-star), which has strengthened my problem-solving abilities. I ranked 88th in Bajaj HackRx 2025 among approximately 10,000 teams and cleared the initial rounds of the Smart India Hackathon twice. Alongside my backend engineering experience, I also have experience building AI/ML applications, working with LLMs, RAG pipelines, and multi-agent systems.",
       `I was particularly interested in Acme Labs because of ${DETAIL}, and I'd love to explore how I could contribute to your engineering team.`,
       ATTACH("SDE-focused"),
     ],
@@ -137,6 +137,13 @@ const APPROVED: Record<string, Expected> = {
 const base = (e: Expected, over: Partial<FixedEmailInput> = {}): FixedEmailInput => ({ memberId: e.member, company: "Acme Labs", companyContext: CTX, recipientName: "Priya Nair", jobTitle: e.role, ...over });
 const expectedBody = (e: Expected, projects = e.projects) => [`Hi Priya,`, ...e.intro, e.lead, ...projects, ...e.outro, e.signature.join("\n")].join("\n\n");
 
+const FIXED_SECOND: Record<string, string> = { "anni-AIML": "LocoPilot", "anni-SDE": "JobSync", "lukky-AIML": "KodEx", "lukky-SDE": "QueueSaathi", "rishii-AIML": "HookForge", "rishii-SDE": "HookForge" };
+
+const LIB_FOR: Record<string, { keyword: string; keywords: string[]; category: "AI/ML" | "SDE" }> = {
+  "anni-AIML": { keyword: "Voice AI", keywords: ["Voice AI"], category: "AI/ML" },
+  "anni-SDE": { keyword: "Real-Time Streaming", keywords: ["Real-Time Streaming", "WebRTC"], category: "SDE" },
+};
+
 const proj = (over: Partial<Project> & { name: string }): Project => ({
   projectId: `prj_${over.name}`, description: "", techStack: "", context: "", category: "AI/ML", keywords: [], createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z", ...over,
 });
@@ -180,18 +187,23 @@ describe("the six approved fixed templates", () => {
         }
       });
 
-      it("a matching keyword replaces ONLY the project section; every other line is byte-identical", () => {
+      it("one matching library project: its saved Description verbatim + the template's OWN supporting project; every other line byte-identical", () => {
+        // Aniket uses the purpose matcher (a clear purpose + the right category); everyone else the keyword matcher.
+        const lib = LIB_FOR[key] ?? { keyword: "RAG", keywords: ["RAG", "LLM"], category: "AI/ML" as const };
         const library = [
-          proj({ name: "RAG Desk", keywords: ["RAG", "LLM"], description: "Answers support questions over company documents.", techStack: "Python, pgvector", context: "I wrote the chunking step. Retrieval quality was checked by hand." }),
+          proj({ name: "RAG Desk", category: lib.category, keywords: lib.keywords, description: "Answers support questions over company documents.", techStack: "Zig, Pulumi", context: "I wrote the shader step. Retrieval quality was checked by hand." }),
           proj({ name: "Garden Bot", keywords: ["Hydroponics"], description: "Waters plants." }),
         ];
-        const out = composeFixedEmail(base(e, { projectKeyword: "RAG", library }));
+        const out = composeFixedEmail(base(e, { projectKeyword: lib.keyword, library }));
         expect(out.projectSource).toBe("library");
-        expect(out.projects[0]).toBe("RAG Desk");
-        expect(out.body).toBe(expectedBody(e, ["RAG Desk: Answers support questions over company documents. Built with Python, pgvector."]));
-        // the approved fixed projects are gone, the unrelated saved project is not forced in
-        for (const fixed of e.projects) expect(out.body).not.toContain(fixed);
+        expect(out.projects).toEqual(["RAG Desk", FIXED_SECOND[key]]);
+        expect(out.body).toBe(expectedBody(e, ["RAG Desk: Answers support questions over company documents.", e.projects[1]]));
+        // the approved FIRST project is replaced; the approved supporting one stays; the unrelated saved project is not forced in
+        expect(out.body).not.toContain(e.projects[0]);
+        expect(out.body).toContain(e.projects[1]);
         expect(out.body).not.toContain("Garden Bot");
+        // no TechStack, no Context
+        expect(out.body).not.toMatch(/Zig|Pulumi|shader step|Built with/);
         expect(out.subject).toBe(`Application for ${e.subjectRole} at Acme Labs`);
       });
     });
@@ -260,58 +272,48 @@ describe("recipient, company, role and company-specific personalisation", () => 
   });
 });
 
-describe("rewriting the project section: saved details only, nothing invented", () => {
-  const e = APPROVED["rishii-AIML"];
+describe("the matched project: the saved Description VERBATIM, the supporting project from the fixed template", () => {
+  const WOW = proj({
+    name: "WOW Ai", keywords: ["Voice AI", "Conversational AI", "FastAPI"], description: "A self-hosted multilingual AI voice assistant",
+    techStack: "Python, FastAPI, PyTorch, Flutter", context: "Designed and developed WOW AI.\n\nThe backend passed 532 PostgreSQL-backed tests.",
+  });
   const lib = (...p: Project[]) => ({ projectKeyword: "Voice AI", library: p });
 
-  it("uses description, ONE relevant saved sentence, then the saved tech stack, in that order", () => {
-    const p = proj({
-      name: "Voice Desk", keywords: ["Voice AI"], description: "A phone agent for clinics.", techStack: "Python, Twilio",
-      context: "Started as a weekend hack. It handles payments tools for Acme Labs customers. Deployed on a Raspberry Pi.",
-    });
-    const out = composeFixedEmail(base(e, lib(p)));
-    expect(out.body).toContain("Voice Desk: A phone agent for clinics. It handles payments tools for Acme Labs customers. Built with Python, Twilio.");
-    expect(out.body).not.toContain("weekend hack");
-    expect(out.body).not.toContain("Raspberry Pi");
+  it("Aniket AI/ML: WOW Ai (its Description exactly as saved) + the existing LocoPilot", () => {
+    const e = APPROVED["anni-AIML"];
+    const out = composeFixedEmail(base(e, lib(WOW)));
+    expect(out.body).toBe(expectedBody(e, ["WOW Ai: A self-hosted multilingual AI voice assistant", e.projects[1]]));
+    expect(out.projects).toEqual(["WOW Ai", "LocoPilot"]);
+    expect(out.matchStatus).toBe("primary-only");
+    expect(out.body).not.toContain("DeepLens");
   });
 
-  it("every word of the rewritten project comes from the member's saved fields (no invented technology, feature or metric)", () => {
-    const p = proj({ name: "Voice Desk", keywords: ["Voice AI"], description: "A phone agent for clinics.", techStack: "Python", context: "Handles bookings by phone." });
-    const text = renderProject(p, "voice bookings")!;
-    const saved = new Set(`${p.name} ${p.description} ${p.techStack} ${p.context} Built with`.toLowerCase().match(/[a-z0-9]+/g));
-    for (const w of text.toLowerCase().match(/[a-z0-9]+/g)!) expect(saved.has(w), w).toBe(true);
-    expect(text).not.toMatch(/\d/);
+  it("Aniket SDE: an AI/ML project (WOW Ai) never replaces EdgeFlow or JobSync because of FastAPI, PostgreSQL or a backend keyword", () => {
+    const e = APPROVED["anni-SDE"];
+    for (const projectKeyword of ["FastAPI", "PostgreSQL", "Backend Engineering", "Python, FastAPI, PostgreSQL, Docker", "Voice AI"]) {
+      const out = composeFixedEmail(base(e, { projectKeyword, library: [WOW] }));
+      expect(out.body, projectKeyword).toBe(expectedBody(e));
+      expect(out.projects).toEqual(["EdgeFlow", "JobSync"]);
+    }
   });
 
-  it("with no description, the first detailed-context sentence leads", () => {
-    const p = proj({ name: "Voice Desk", keywords: ["Voice AI"], techStack: "Python", context: "Answers clinic phone calls and books slots. Logs every call." });
-    expect(renderProject(p, "")).toBe("Voice Desk: Answers clinic phone calls and books slots. Built with Python.");
+  it("the Description is not rewritten, shortened, extended or punctuated; TechStack and Context are never appended", () => {
+    const e = APPROVED["rishii-AIML"];
+    const out = composeFixedEmail(base(e, lib(WOW)));
+    expect(out.body).toContain("\n\nWOW Ai: A self-hosted multilingual AI voice assistant\n\n"); // no added period, nothing after it
+    for (const never of ["Python, FastAPI, PyTorch", "Built with", "532", "Designed and developed", "PostgreSQL-backed"]) expect(out.body, never).not.toContain(never);
+    const odd = proj({ name: "Odd", keywords: ["Voice AI"], description: "  First part.\nSecond   part ends with no period  " });
+    expect(renderProject(odd)).toBe("Odd: First part. Second   part ends with no period");
+    expect(renderProject(proj({ name: "Done", keywords: [], description: "Ends with a period." }))).toBe("Done: Ends with a period.");
   });
 
-  it("adds a period, collapses whitespace and line breaks, and never cuts a sentence in the middle", () => {
-    const p = proj({ name: "  Voice\nDesk ", keywords: ["Voice AI"], description: "A phone agent   for\nclinics", techStack: "Python;  Twilio." });
-    expect(renderProject(p, "")).toBe("Voice Desk: A phone agent for clinics. Built with Python; Twilio.");
-    const long = proj({ name: "Big", keywords: ["Voice AI"], description: "Word ".repeat(20).trim() + ".", context: "Voice " + "detail ".repeat(60).trim() + ". Voice short sentence here.", techStack: "A, B" });
-    const out = renderProject(long, "voice")!;
-    expect(out.split(/\s+/).length).toBeLessThanOrEqual(MAX_PROJECT_WORDS);
-    expect(out).toMatch(/[.!?]$/);
+  it("every word of the project line is the saved name or the saved Description", () => {
+    const text = renderProject(WOW)!;
+    expect(text).toBe(`${WOW.name}: ${WOW.description}`);
   });
 
-  it("a matched project with no saved details beyond its name keeps the approved projects (nothing may be made up)", () => {
-    const out = composeFixedEmail(base(e, lib(proj({ name: "Voice Desk", keywords: ["Voice AI"] }))));
-    expect(out.body).toBe(expectedBody(e));
-    expect(out.projectSource).toBe("fixed");
-    expect(out.keptFixedBecause).toMatch(/no saved details/);
-  });
-
-  it("a supporting project without details is dropped; the primary is still used", () => {
-    const out = composeFixedEmail(base(e, lib(proj({ name: "Voice Desk", keywords: ["Voice AI", "Agentic AI"], description: "A phone agent." }), proj({ name: "Agent Core", keywords: ["Agentic AI"] }))));
-    expect(out.projects).toEqual(["Voice Desk"]);
-    expect(out.body).toContain("Voice Desk: A phone agent.");
-    expect(out.body).not.toContain("Agent Core");
-  });
-
-  it("a primary and a supporting project are both shown, never the same twice", () => {
+  it("two matching library projects: both are used (the existing selection) and no fixed project remains", () => {
+    const e = APPROVED["rishii-AIML"];
     const out = composeFixedEmail(base(e, lib(
       proj({ name: "Voice Desk", keywords: ["Voice AI"], description: "A phone agent." }),
       proj({ name: "Call Notes", keywords: ["Voice AI", "Speech"], description: "Summarises calls." }),
@@ -319,31 +321,71 @@ describe("rewriting the project section: saved details only, nothing invented", 
     expect(out.projects).toHaveLength(2);
     expect(new Set(out.projects).size).toBe(2);
     expect(out.matchStatus).toBe("matched");
-    expect(out.body.match(/^(Voice Desk|Call Notes): /gm)).toHaveLength(2);
+    expect(out.body).toContain("\n\nVoice Desk: A phone agent.");
+    expect(out.body).toContain("\n\nCall Notes: Summarises calls.");
+    for (const f of e.projects) expect(out.body).not.toContain(f);
+  });
+
+  it("a matched project with no saved Description keeps the approved projects (nothing may be made up)", () => {
+    const e = APPROVED["rishii-AIML"];
+    const out = composeFixedEmail(base(e, lib(proj({ name: "Voice Desk", keywords: ["Voice AI"], techStack: "Python", context: "Has lots of context." }))));
+    expect(out.body).toBe(expectedBody(e));
+    expect(out.projectSource).toBe("fixed");
+    expect(out.keptFixedBecause).toMatch(/no saved Description/);
+  });
+
+  it("a second matching project without a Description is skipped; the template's supporting project stays (never dropped, never invented)", () => {
+    const e = APPROVED["rishii-AIML"];
+    const out = composeFixedEmail(base(e, lib(proj({ name: "Voice Desk", keywords: ["Voice AI", "Agentic AI"], description: "A phone agent." }), proj({ name: "Agent Core", keywords: ["Agentic AI"] }))));
+    expect(out.projects).toEqual(["Voice Desk", "HookForge"]);
+    expect(out.body).toBe(expectedBody(e, ["Voice Desk: A phone agent.", e.projects[1]]));
+    expect(out.body).not.toContain("Agent Core");
+  });
+
+  it("a saved project with the same name as the template's supporting project is not shown twice: the other approved project stays", () => {
+    const e = APPROVED["anni-AIML"];
+    // A saved copy of an approved project is ignored by the purpose matcher: the approved text stays (Aniket's library must not duplicate the template).
+    const out = composeFixedEmail(base(e, { projectKeyword: "Agents", library: [proj({ name: "LocoPilot", keywords: ["Agents"], description: "My own summary of it." })] }));
+    expect(out.body).toBe(expectedBody(e));
+    expect(out.projects).toEqual(["DeepLens", "LocoPilot"]);
   });
 
   it("saved text that would break the draft rules (a placeholder-like '[Name]') never ships: the approved projects are used", () => {
+    const e = APPROVED["rishii-AIML"];
     const out = composeFixedEmail(base(e, lib(proj({ name: "Voice Desk", keywords: ["Voice AI"], description: "Calls [Company Name] customers." }))));
     expect(out.body).toBe(expectedBody(e));
     expect(out.keptFixedBecause).toMatch(/failed the draft checks/);
   });
 
   it("another member's name or link inside saved text is rejected the same way", () => {
+    const e = APPROVED["rishii-AIML"];
     const out = composeFixedEmail(base(e, lib(proj({ name: "Voice Desk", keywords: ["Voice AI"], description: "Pair-built with Aniket Raj." }))));
     expect(out.body).toBe(expectedBody(e));
   });
 
   it("the matcher decides: keyword aliases and related terms match, an unrelated library does not", () => {
+    const e = APPROVED["rishii-AIML"];
     const rag = proj({ name: "Doc Chat", keywords: ["Retrieval Augmented Generation"], description: "Chat over documents." });
-    expect(composeFixedEmail(base(e, { projectKeyword: "RAG", library: [rag] })).projects).toEqual(["Doc Chat"]);
+    expect(composeFixedEmail(base(e, { projectKeyword: "RAG", library: [rag] })).projects[0]).toBe("Doc Chat");
     expect(composeFixedEmail(base(e, { projectKeyword: "Embroidery", library: [rag] })).projectSource).toBe("fixed");
   });
 
-  it("the member's saved project may carry the same name as an approved one and is still rewritten from saved details only", () => {
-    const own = proj({ name: "HookForge", keywords: ["Webhooks"], description: "My saved summary of it." });
-    const out = composeFixedEmail(base(e, { projectKeyword: "webhooks", library: [own] }));
-    expect(out.body).toContain("HookForge: My saved summary of it.");
-    expect(out.body).not.toContain("Gemini API with Redis");
+  it("fallbacks are the untouched approved template: no keyword, no match, empty library, unavailable library", () => {
+    const e = APPROVED["anni-AIML"];
+    const fixed = expectedBody(e);
+    expect(composeFixedEmail(base(e, { library: [WOW] })).body).toBe(fixed);
+    expect(composeFixedEmail(base(e, { projectKeyword: "Quantum Computing", library: [WOW] })).body).toBe(fixed);
+    expect(composeFixedEmail(base(e, { projectKeyword: "Voice AI", library: [] })).body).toBe(fixed);
+    expect(composeFixedEmail(base(e, { projectKeyword: "Voice AI", library: null })).body).toBe(fixed);
+    expect(composeFixedEmail(base(e, { projectKeyword: "Voice AI" })).body).toBe(fixed);
+  });
+
+  it("only the project section changes: everything outside it is identical to the approved template for every template", () => {
+    for (const e of Object.values(APPROVED)) {
+      const out = composeFixedEmail(base(e, lib(WOW)));
+      const strip = (b: string, labels: string[]) => b.split("\n\n").filter((x) => !labels.some((l) => x.startsWith(l))).join("\n\n");
+      expect(strip(out.body, ["WOW Ai: ", e.projects[0].split(": ")[0] + ": "])).toBe(strip(expectedBody(e), [e.projects[0].split(": ")[0] + ": "]));
+    }
   });
 });
 
@@ -367,17 +409,5 @@ describe("draft-time content is separate from the send-time gate", () => {
     const out = composeFixedEmail({ memberId: "anni", company: "Acme Labs", recipientName: "Priya Nair", jobTitle: "Backend Engineer" });
     const check = checkDraft({ to: "priya@acme.example", subject: out.subject, body: out.body, attachments: [] } as never, { member: "anni", recipientEmail: "priya@acme.example", personName: "Priya Nair", companyName: "Acme Labs", applyRole: "Backend Engineer" });
     expect(check.ok).toBe(false);
-  });
-});
-
-describe("the rewrite uses the Connection keyword and the verified company information to choose WHICH saved sentence to show", () => {
-  const p = proj({ name: "Voice Desk", keywords: ["Voice AI"], description: "A phone agent for clinics.", context: "Handled billing exports nightly. Added speech recognition for noisy lines. Wrote the onboarding docs." });
-  it("the keyword picks the saved sentence", () => {
-    expect(renderProject(p, "speech")).toBe("Voice Desk: A phone agent for clinics. Added speech recognition for noisy lines.");
-    expect(renderProject(p, "billing")).toBe("Voice Desk: A phone agent for clinics. Handled billing exports nightly.");
-  });
-  it("so does the company's verified text; with nothing relevant only the description (and stack) is used", () => {
-    expect(renderProject(p, "Acme Labs is a speech analytics company")).toContain("speech recognition");
-    expect(renderProject(p, "gardening")).toBe("Voice Desk: A phone agent for clinics.");
   });
 });

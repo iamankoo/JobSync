@@ -55,6 +55,29 @@ export function resumeKindForRole(role: string): ResumeKind {
   return "SDE";
 }
 
+/**
+ * Anni's role classification (the legacy function above is unchanged and still used for everyone else). An explicitly software / backend /
+ * full stack / SDE / platform / systems engineering role is SDE and is never read as AI/ML just because the title or description also mentions AI,
+ * unless the AI wording comes FIRST ("AI Engineer", "Applied AI Engineer"; "AI Software Engineer" is AI/ML, "Software Engineer (AI)" is SDE).
+ * Specialised DevOps / SRE / cloud, Data and pure front-end / web roles keep their existing resumes.
+ */
+const AI_WORDS = /(?:^|[^a-z])(?:ai|ml|machine learning|artificial intelligence|llm|llms|genai|generative ai|deep learning|computer vision|nlp|agentic)(?:$|[^a-z])|ai\/ml/;
+const SOFTWARE_WORDS = /backend|back end|full[ -]?stack|software (?:engineer|developer|development)|\bsde\b|\bswe\b|platform engineer|systems? engineer|application (?:engineer|developer)/;
+export function resumeKindForAnni(role: string): ResumeKind {
+  const r = norm(role);
+  if (/devops|site reliability|\bsre\b|cloud engineer/.test(r)) return "DevOps";
+  if (/data (engineer|scientist|analyst)|analytics|business intelligence/.test(r)) return "Data";
+  const ai = r.search(AI_WORDS);
+  const sw = r.search(SOFTWARE_WORDS);
+  if (sw >= 0 && (ai < 0 || sw < ai)) return "SDE";
+  if (ai >= 0) return "AIML";
+  if (/front[ -]?end|web (developer|designer|engineer)|website|\bmern\b|\bmean\b|\bui\b developer/.test(r)) return "WebD";
+  return "SDE";
+}
+
+/** The resume kind for one member's role (Anni uses the explicit-software-role rule above; Lakshya and Rishi keep the original function). */
+export const resumeKindFor = (memberId: MemberId | undefined, role: string): ResumeKind => (memberId === "anni" ? resumeKindForAnni(role) : resumeKindForRole(role));
+
 export interface ResumeUpload {
   fileName: string;
   mimeType: string;
@@ -69,7 +92,7 @@ export type ResumeDecision =
  * `uploads` must be that member's uploads only (duplicates preserved, so an ambiguous name is detected).
  */
 export function planResume(memberId: MemberId, role: string, uploads: readonly ResumeUpload[]): ResumeDecision {
-  const kind = resumeKindForRole(role);
+  const kind = resumeKindFor(memberId, role);
   const files = MEMBER_RESUME_FILES[memberId] ?? {};
   const matches = (name: string | undefined) => (name ? uploads.filter((u) => u.fileName.toLowerCase() === name.toLowerCase()) : []);
   /** unique PDF upload with that name? */

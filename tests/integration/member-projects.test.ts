@@ -180,14 +180,14 @@ describe("server-side validation (the browser form is only a convenience)", () =
   });
   it("enforces the length limits", async () => {
     await bad({ ...GOOD, name: "x".repeat(121) }, "name");
-    await bad({ ...GOOD, description: "x".repeat(301) }, "description");
+    await bad({ ...GOOD, description: "x".repeat(501) }, "description");
     await bad({ ...GOOD, techStack: "x".repeat(301) }, "techStack");
     await bad({ ...GOOD, context: "x".repeat(3001) }, "context");
     await bad({ ...GOOD, keywords: Array.from({ length: 16 }, (_, i) => `kw${i}`) }, "keywords");
     await bad({ ...GOOD, keywords: ["x".repeat(41)] }, "keywords");
   });
   it("allows the exact maximums", async () => {
-    const res = await add("anni", { name: "x".repeat(120), description: "x".repeat(300), techStack: "x".repeat(300), context: "x".repeat(3000), category: "SDE", keywords: Array.from({ length: 15 }, (_, i) => `kw${i}`) });
+    const res = await add("anni", { name: "x".repeat(120), description: "x".repeat(500), techStack: "x".repeat(300), context: "x".repeat(3000), category: "SDE", keywords: Array.from({ length: 15 }, (_, i) => `kw${i}`) });
     expect(res.status).toBe(201);
   });
   it("rejects control characters, multi-line names and unknown fields (no owner can be named)", async () => {

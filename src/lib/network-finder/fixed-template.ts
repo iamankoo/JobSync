@@ -1,7 +1,10 @@
 import { fixedTemplateFor, type FixedEmailTemplate, type TemplateCategory } from "@/config/fixed-email-templates";
 import { MEMBERS, type MemberId } from "@/config/members";
-import { resumeKindForRole } from "@/config/resume-map";
-import { matchProjects, type MatchStatus, type MatchedProject } from "@/lib/projects/matching";
+import { resumeKindFor } from "@/config/resume-map";
+import { FIXED_PROJECT_PROFILES, usesProjectMatchingV2 } from "@/config/project-matching-v2";
+import { splitKeywords } from "@/lib/projects/keywords";
+import { matchProjects, type MatchStatus } from "@/lib/projects/matching";
+import { selectProjectsV2 } from "@/lib/projects/matching-v2";
 import type { Project } from "@/lib/projects/types";
 import { cleanTitle, mentions, recipientFirstName } from "./email-composer";
 
@@ -12,9 +15,10 @@ import { cleanTitle, mentions, recipientFirstName } from "./email-composer";
  *    member's AI/ML template, every other role the SDE template.
  *  - Nothing in the approved wording changes. Only the recipient, the company, the role and one company-specific detail are filled in.
  *  - ONLY the project section can change, and only when the Connection has Project Keywords that match the member's OWN Project Library
- *    (lib/projects/matching.ts). Then the fixed projects are replaced by the matched primary (and optional supporting) project, written
- *    ONLY from what the member saved (description, relevant sentences of the detailed context, tech stack). Nothing is invented.
- *  - No keyword, no match, an empty library, or a matched project with no saved details = the fixed template exactly as approved.
+ *    (lib/projects/matching.ts). The matched project is shown as "<saved name>: <saved Description>" - the Description EXACTLY as saved (no
+ *    rewriting, no tech stack, no detailed context appended). If only ONE library project matches, the template's own supporting project
+ *    (its second approved project) stays next to it; if two match, both library projects are used. Nothing is invented.
+ *  - No keyword, no match, an empty library, or a matched project with no saved Description = the fixed template exactly as approved.
  */
 
 export type ProjectSource = "fixed" | "library";
@@ -28,8 +32,10 @@ export interface FixedEmailInput {
   /** The job title the draft is for (e.g. the Role to Apply). Decides AI/ML vs SDE and appears in the subject. */
   jobTitle?: string | null;
   internship?: boolean;
-  /** What the role works on (used only to pick relevant saved project sentences). */
+  /** What the role works on. */
   roleFocus?: string | null;
+  /** Extra role text (a slice of the job description): only used to rank, never to qualify, a project in the purpose matcher. */
+  roleText?: string;
   /** The Connection's Project Keywords (free text). */
   projectKeyword?: string;
   /** The member's OWN saved projects; null/undefined = none (a missing MemberProjects tab counts as none). */
@@ -49,43 +55,27 @@ export interface FixedEmail {
   keptFixedBecause?: string;
 }
 
-export const categoryForRole = (jobTitle?: string | null): TemplateCategory => (resumeKindForRole(jobTitle ?? "") === "AIML" ? "AIML" : "SDE");
+/** AI/ML or SDE for a role. Pass the member: Anni uses the explicit-software-role rule (config/resume-map.ts), everyone else the original one. */
+export const categoryForRole = (jobTitle?: string | null, memberId?: MemberId): TemplateCategory => (resumeKindFor(memberId, jobTitle ?? "") === "AIML" ? "AIML" : "SDE");
 
 const squash = (s: string) => s.replace(/\s+/g, " ").trim();
-const splitSentences = (text: string): string[] => (squash(text).match(/[^.!?]+(?:[.!?]+(?=\s|$)|$)/g) ?? []).map((x) => x.trim()).filter(Boolean);
-const endSentence = (s: string) => (/[.!?]$/.test(s) ? s : `${s}.`);
-const words = (s: string) => (s.match(/[A-Za-z0-9][A-Za-z0-9'’.+#/-]*/g) ?? []).length;
-const contentWords = (s: string) => new Set((s.toLowerCase().match(/[a-z]{4,}/g) ?? []).filter((w) => !STOP.has(w)));
-const STOP = new Set(["with", "that", "this", "your", "from", "have", "their", "they", "into", "what", "will", "them", "been", "more", "also", "such", "than", "help", "make", "build", "built", "using", "used", "team", "work", "company", "platform", "product", "products", "project", "system"]);
-
-/** The most words one rewritten project may use (the approved projects are 25-60 words). */
-export const MAX_PROJECT_WORDS = 75;
-const MAX_CONTEXT_SENTENCE = 260;
+const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+/** Same project: the saved name and an approved label ("Load GO" vs "Load GO — C++ API Gateway ...") start the same way. */
+const sameProject = (label: string, name: string) => {
+  const a = norm(label);
+  const b = norm(name);
+  return Boolean(a && b) && (a.startsWith(b) || b.startsWith(a));
+};
 
 /**
- * One saved project as email text ("Name: ..."), from the member's own saved fields only: the short description, one detailed-context
- * sentence that overlaps the company / role / keyword (or the first one when there is no description), then the tech stack. Whole
- * sentences only (never cut mid-sentence). Returns null when the project has no saved details beyond its name.
+ * One saved project as email text: "<saved name>: <saved Description>". The Description is used EXACTLY as the member saved it (only line breaks
+ * become spaces so it stays one paragraph): never rewritten, shortened, extended, and the TechStack and the detailed Context are never added.
+ * Returns null when the project has no saved Description (nothing may be made up).
  */
-export function renderProject(project: Project, relevance: string): string | null {
-  const parts: string[] = [];
-  const desc = squash(project.description);
-  const ctx = splitSentences(project.context).filter((s) => s.length <= MAX_CONTEXT_SENTENCE);
-  if (desc) parts.push(endSentence(desc));
-  const want = contentWords(relevance);
-  const same = (a: string, b: string) => a.toLowerCase().replace(/[^a-z0-9]/g, "") === b.toLowerCase().replace(/[^a-z0-9]/g, "");
-  const overlap = ctx.find((s) => !parts.some((p) => same(p, s)) && [...contentWords(s)].some((w) => want.has(w)));
-  const lead = !desc ? ctx[0] : undefined;
-  for (const s of [lead, overlap]) if (s && !parts.some((p) => same(p, s))) parts.push(endSentence(s));
-  const stack = squash(project.techStack).replace(/[.;,]+$/, "");
-  if (stack) parts.push(`Built with ${stack}.`);
-  if (!parts.length) return null;
-  const kept: string[] = [];
-  for (const part of parts) {
-    if (kept.length && words(`${project.name}: ${[...kept, part].join(" ")}`) > MAX_PROJECT_WORDS) break;
-    kept.push(part);
-  }
-  return `${squash(project.name)}: ${kept.join(" ")}`;
+export function renderProject(project: Project): string | null {
+  const description = project.description.replace(/\s*[\r\n]+\s*/g, " ").trim();
+  const name = squash(project.name);
+  return name && description ? `${name}: ${description}` : null;
 }
 
 /** A noun phrase for "...interested in {detail}", from VERIFIED company text only; otherwise a neutral, claim-free phrase. */
@@ -106,21 +96,60 @@ const subjectRoleFor = (tpl: FixedEmailTemplate, input: FixedEmailInput): string
   return role;
 };
 
-function chooseProjects(input: FixedEmailInput, tpl: FixedEmailTemplate): { blocks: string[]; source: ProjectSource; names: string[]; status: MatchStatus; why?: string } {
+type Chosen = { blocks: string[]; source: ProjectSource; names: string[]; status: MatchStatus; why?: string };
+
+/** The purpose matcher (config/project-matching-v2.ts): the member's saved projects compete with the approved projects; only a clear winner replaces one. */
+function chooseProjectsV2(input: FixedEmailInput, tpl: FixedEmailTemplate, keyword: string, own: readonly Project[], fixed: Omit<Chosen, "status">): Chosen {
+  const profiles = FIXED_PROJECT_PROFILES[input.memberId] ?? [];
+  const sel = selectProjectsV2({
+    roleKind: tpl.category === "AIML" ? "AIML" : "SDE",
+    keywords: splitKeywords(keyword),
+    roleText: [input.jobTitle, input.roleFocus, input.roleText].filter(Boolean).join(" "),
+    library: own,
+    fixed: tpl.projects.map((p) => {
+      const prof = profiles.find((x) => p.label.toLowerCase().startsWith(x.label.toLowerCase()));
+      return { label: p.label, keywords: prof?.keywords ?? [], category: prof?.category ?? (tpl.category === "AIML" ? "AI/ML" : "SDE") };
+    }),
+  });
+  if (!sel.replaced) return { ...fixed, status: "no-match", why: sel.rejected.length ? `no saved project is a clear purpose match (${sel.rejected[0].name}: ${sel.rejected[0].reason})` : "no saved project is a clear purpose match" };
+  const blocks: string[] = [];
+  const names: string[] = [];
+  for (let i = 0; i < sel.slots.length; i++) {
+    const slot = sel.slots[i];
+    if (slot.kind === "fixed") {
+      blocks.push(`${tpl.projects[i].label}: ${tpl.projects[i].text}`);
+      names.push(tpl.projects[i].label);
+    } else {
+      const text = renderProject(slot.project);
+      if (!text) return { ...fixed, status: "no-match", why: `the matched project "${slot.project.name}" has no saved Description` };
+      blocks.push(text);
+      names.push(squash(slot.project.name));
+    }
+  }
+  return { blocks, source: "library", names, status: sel.slots.every((s) => s.kind === "library") ? "matched" : "primary-only" };
+}
+
+function chooseProjects(input: FixedEmailInput, tpl: FixedEmailTemplate): Chosen {
   const fixed = { blocks: tpl.projects.map((p) => `${p.label}: ${p.text}`), source: "fixed" as const, names: tpl.projects.map((p) => p.label) };
   const keyword = (input.projectKeyword ?? "").trim();
   if (!keyword) return { ...fixed, status: "no-keyword" };
   const own = input.library ?? [];
   if (!own.length) return { ...fixed, status: "no-projects", why: "the member has no saved projects" };
+  if (usesProjectMatchingV2(input.memberId)) return chooseProjectsV2(input, tpl, keyword, own, fixed);
   const match = matchProjects(keyword, own);
   if (!match.primary) return { ...fixed, status: match.status, why: "no saved project matches the keyword" };
-  const relevance = [input.companyContext, input.jobTitle, input.roleFocus, keyword].filter(Boolean).join(" ");
-  const chosen: MatchedProject[] = [match.primary, ...(match.supporting ? [match.supporting] : [])];
-  const rendered = chosen.map((c) => ({ c, text: renderProject(c.project, relevance) }));
-  // The best project has no saved details to write from: nothing may be made up, so the approved projects stay.
-  if (!rendered[0].text) return { ...fixed, status: match.status, why: `the matched project "${rendered[0].c.project.name}" has no saved details` };
-  const used = rendered.filter((r): r is { c: MatchedProject; text: string } => Boolean(r.text));
-  return { blocks: used.map((r) => r.text), source: "library", names: used.map((r) => squash(r.c.project.name)), status: used.length > 1 ? "matched" : "primary-only" };
+  const primary = renderProject(match.primary.project);
+  // The best project has no saved Description to use: nothing may be made up, so the approved projects stay.
+  if (!primary) return { ...fixed, status: match.status, why: `the matched project "${match.primary.project.name}" has no saved Description` };
+  const second = match.supporting ? renderProject(match.supporting.project) : null;
+  if (match.supporting && second) {
+    // Two suitable library projects: both are used (the existing selection).
+    return { blocks: [primary, second], source: "library", names: [squash(match.primary.project.name), squash(match.supporting.project.name)], status: "matched" };
+  }
+  // ONE suitable library project: the template's own supporting project (its second approved project) stays; never another one invented.
+  const name = squash(match.primary.project.name);
+  const keep = [...tpl.projects.slice(1), ...tpl.projects.slice(0, 1)].find((p) => !sameProject(p.label, name)) ?? tpl.projects[1];
+  return { blocks: [primary, `${keep.label}: ${keep.text}`], source: "library", names: [name, keep.label], status: "primary-only" };
 }
 
 /** Problems that must stop a fixed-template draft (empty = OK). */
@@ -137,7 +166,7 @@ export function validateFixedEmail(body: string, memberId: MemberId, company: st
 
 /** The complete draft (subject + body, no extra config signature) for one member, one contact, one connection. */
 export function composeFixedEmail(input: FixedEmailInput): FixedEmail {
-  const category = categoryForRole(input.jobTitle);
+  const category = categoryForRole(input.jobTitle, input.memberId);
   const tpl = fixedTemplateFor(input.memberId, category);
   const company = input.company.trim();
   const role = subjectRoleFor(tpl, input);

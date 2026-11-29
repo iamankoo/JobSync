@@ -196,7 +196,7 @@ describe("Network Finder-generated Connections", () => {
     for (const m of MEMBERS) {
       const d = keyed.by[m];
       expect(d.body).toContain(`\n\n${LIBRARIES[m][0].name}: ${LIBRARIES[m][0].description}`);
-      expect(hasNone(d.body, FIXED.AIML[m])).toBe(true);
+      expect((hasNone(d.body, [FIXED.AIML[m][0]]) && has(d.body, [FIXED.AIML[m][1]]))).toBe(true);
       for (const o of MEMBERS.filter((x) => x !== m)) for (const p of LIBRARIES[o]) expect(d.body).not.toContain(p.name);
       expect(frame(d.body)).toBe(frame(plain.by[m].body));
       expect(d.subject).toBe(plain.by[m].subject);
@@ -274,7 +274,7 @@ describe("Outreach-imported Connections (Outreach Database -> Connections -> dra
     const d = r.to("ai@acme.example.com");
     for (const m of MEMBERS) {
       expect(d[m].body).toContain(`\n\n${LIBRARIES[m][0].name}: ${LIBRARIES[m][0].description}`);
-      expect(hasNone(d[m].body, FIXED.AIML[m])).toBe(true);
+      expect((hasNone(d[m].body, [FIXED.AIML[m][0]]) && has(d[m].body, [FIXED.AIML[m][1]]))).toBe(true);
       for (const o of MEMBERS.filter((x) => x !== m)) for (const p of LIBRARIES[o]) expect(d[m].body).not.toContain(p.name);
       expect(frame(d[m].body)).toBe(frame(plain[m].body));
     }
@@ -282,10 +282,11 @@ describe("Outreach-imported Connections (Outreach Database -> Connections -> dra
 
   it("SDE role + matching keyword: the SDE section is rewritten where the member has a matching project, and falls back where not (Rishi)", async () => {
     const d = (await importAndDraft(true)).to("sw@bolt.example.com");
-    expect(d.anni.body).toContain("\n\nAnni Payments API: A payments service with idempotent endpoints.");
-    expect(hasNone(d.anni.body, FIXED.SDE.anni)).toBe(true);
+    // Aniket (purpose matcher): "Backend Engineering" is a technology word, so his Payments API does not replace EdgeFlow; the approved template stands.
+    expect(d.anni.body).not.toContain("Anni Payments API");
+    expect(has(d.anni.body, FIXED.SDE.anni)).toBe(true);
     expect(d.lukky.body).toContain("\n\nLukky Queue: A queue service for walk-in clinics.");
-    expect(hasNone(d.lukky.body, FIXED.SDE.lukky)).toBe(true);
+    expect((hasNone(d.lukky.body, [FIXED.SDE.lukky[0]]) && has(d.lukky.body, [FIXED.SDE.lukky[1]]))).toBe(true);
     // Rishi has no backend project: his approved SDE template stands, unchanged
     expect(has(d.rishii.body, FIXED.SDE.rishii)).toBe(true);
     expect(d.rishii.body).not.toContain("Voice Desk");

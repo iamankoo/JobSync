@@ -17,6 +17,7 @@ import { LAST_WINDOW } from "./job-recency";
 import { queueJobAlert, type AlertSender } from "./job-alerts";
 import { assembleEmail, buildEmailPlan, composeFallback, jobsForCompany, type EmailJob } from "./email-composer";
 import { composeFixedEmail } from "./fixed-template";
+import { keywordForMember } from "@/lib/projects/member-keywords";
 import type { Project } from "@/lib/projects/types";
 import { inferPattern, predictEmail, type PatternEvidence } from "./email-pattern";
 import { ApolloPoolExhausted, ProviderError } from "./errors";
@@ -536,14 +537,15 @@ export async function draftForContact(deps: Pick<PipelineDeps, "config" | "brain
         } else {
           // The member's approved fixed template (AI/ML or SDE by role). Only when the Connection has Project Keywords is the member's own
           // Project Library read, and only the project section can change (see fixed-template.ts).
-          const keyword = t.projectKeyword?.trim() ?? "";
+          // One keyword field is shared by all three members: "[anni] ..." parts apply to that member only (lib/projects/member-keywords.ts).
+          const keyword = keywordForMember(memberId, t.projectKeyword);
           const library = keyword && deps.projects ? await deps.projects(memberId).catch(() => null) : null;
           const email = composeFixedEmail({
             memberId,
             company: t.company.name,
             ...(plan.companyContext ? { companyContext: plan.companyContext } : {}),
             recipientName: t.name,
-            ...(job ? { jobTitle: job.title, internship: Boolean(job.internship), ...(job.focus ? { roleFocus: job.focus } : {}) } : {}),
+            ...(job ? { jobTitle: job.title, internship: Boolean(job.internship), ...(job.focus ? { roleFocus: job.focus } : {}), ...(job.description ? { roleText: job.description.slice(0, 600) } : {}) } : {}),
             ...(keyword ? { projectKeyword: keyword } : {}),
             library,
           });

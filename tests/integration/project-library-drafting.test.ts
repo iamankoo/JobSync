@@ -182,7 +182,7 @@ describe("Project Keywords choose the project section of the member's approved t
       const d = keyed.byMember[m];
       // the member's own matching project is presented, written only from what they saved
       expect(d.body).toContain(`${LIBRARIES[m][0].name}: `);
-      for (const label of FIXED_LABELS[m]) expect(d.body).not.toContain(`${label}: `);
+      expect(d.body).not.toContain(`${FIXED_LABELS[m][0]}: `); // the approved FIRST project is replaced
       // never another member's project
       for (const o of MEMBERS.filter((x) => x !== m)) for (const p of LIBRARIES[o]) expect(d.body).not.toContain(p.name);
       // everything outside the project section is byte-identical to the keyword-less draft, subject included
@@ -191,10 +191,15 @@ describe("Project Keywords choose the project section of the member's approved t
       expect(d.to).toBe(plain.byMember[m].to);
       expect(attachmentNames(d.raw)).toEqual(attachmentNames(plain.byMember[m].raw));
     }
-    // the rewrite uses the saved fields only: description, a relevant saved sentence, the saved tech stack
-    expect(keyed.byMember.anni.body).toContain("Anni Voice Desk: A phone agent that answers support calls. Demoed it on video tools for creators. Built with Python, FastAPI.");
-    expect(keyed.byMember.lukky.body).toContain("Lukky Voice Desk: A speech agent for clinic bookings. Built with Node.js, Twilio.");
-    expect(keyed.byMember.rishii.body).toContain("Rishii Voice Desk: An automated call assistant. Built with Python.");
+    // the saved Description is used verbatim: no TechStack, no Context
+    for (const never of ["Node.js, Twilio", "Built with", "Demoed it on video tools"]) for (const m of MEMBERS) expect(keyed.byMember[m].body, never).not.toContain(never);
+    // ONE matching library project: the template's own supporting project stays
+    expect(keyed.byMember.lukky.body).toContain("\n\nKodEx: ");
+    expect(keyed.byMember.rishii.body).toContain("\n\nHookForge: ");
+    // Aniket uses the purpose matcher: Voice Desk wins the first slot (voice is a clear purpose match) and the approved LocoPilot stays;
+    // DocuChat has no voice evidence, so it is not forced in.
+    expect(keyed.byMember.anni.body).toContain("\n\nLocoPilot: ");
+    expect(keyed.byMember.anni.body).not.toContain("Anni DocuChat");
   });
 
   it("a keyword with no suitable saved project keeps the fixed template exactly", async () => {
@@ -219,9 +224,21 @@ describe("Project Keywords choose the project section of the member's approved t
     for (const m of ["anni", "rishii"] as const) expect(keyed.byMember[m].body).not.toContain("Lukky");
   });
 
+  it("member keyword tags: '[lukky] Voice AI' steers only Lakshya's draft; Aniket's and Rishi's keep the approved template", async () => {
+    const plain = await scenario({ libraryFor: MEMBERS });
+    const tagged = await scenario({ keyword: "[lukky] Voice AI", libraryFor: MEMBERS });
+    expect(tagged.result).toMatchObject({ checked: 1, created: 3 });
+    expect(tagged.byMember.lukky.body).toContain("Lukky Voice Desk: ");
+    expect(tagged.byMember.anni.body).toBe(plain.byMember.anni.body);
+    expect(tagged.byMember.rishii.body).toBe(plain.byMember.rishii.body);
+    const both = await scenario({ keyword: "[anni] Voice AI [lukky] Voice AI", libraryFor: MEMBERS });
+    expect(both.byMember.anni.body).toContain("Anni Voice Desk: ");
+    expect(both.byMember.rishii.body).toBe(plain.byMember.rishii.body);
+  });
+
   it("the choice is recorded with the draft (ledger note), and nothing is sent", async () => {
     const r = await scenario({ keyword: "Voice AI", libraryFor: MEMBERS });
-    expect(r.ledger.find((x) => x[0] === "anni")![2]).toMatch(/projects: Anni Voice Desk( \+ Anni [A-Za-z ]+)? \(from keyword "Voice AI"\)/);
+    expect(r.ledger.find((x) => x[0] === "anni")![2]).toMatch(/projects: Anni Voice Desk \+ LocoPilot \(from keyword "Voice AI"\)/);
     expect(r.google.gmailUrls).toHaveLength(3);
     expect(r.google.gmailUrls.every((u) => u === "https://gmail.googleapis.com/gmail/v1/users/me/drafts")).toBe(true);
     expect(SENDING_ENABLED).toBe(false);

@@ -55,12 +55,41 @@ Result `status`: `matched`, `primary-only`, `no-match`, `no-keyword`, `no-projec
    KodEx, SDE = Load GO + QueueSaathi. Rishi: AI/ML = CodeScout + HookForge, SDE = UnityFund + HookForge.
 2. No Project Keywords, a keyword nothing matches, or no saved projects = those fixed projects. The library is only read when a keyword exists
    (`deps.projects`, `existingProjects` in `gateways.ts`); a failed read keeps the fixed template.
-3. A match = the best primary and an optional supporting project from THAT member's own library replace the fixed projects. Each is written
-   only from what the member saved (description, one detailed-context sentence that overlaps the company/role/keyword, the tech stack).
-   A matched project with no saved details, or saved text that fails the draft checks, keeps the fixed template.
+3. A match: the best primary project from THAT member's own library replaces the template's FIRST approved project. It is shown as
+   `<saved name>: <saved Description>` with the Description EXACTLY as saved: never rewritten, shortened or extended, and the TechStack and
+   the detailed Context are never added.
+   - Only one library project matches: the template's own SUPPORTING project (its second approved project) stays next to it, e.g. Aniket
+     AI/ML = WOW Ai + LocoPilot, Aniket SDE = WOW Ai + JobSync. Nothing else is substituted.
+   - Two library projects match (primary + the matcher's supporting one): both are used, as before.
+   - A matched primary with no saved Description, or saved text that fails the draft checks: the fixed template is kept unchanged.
 4. Everything else (greeting, introduction, links, resume line, sign-off) is the approved text with only the recipient, company, role and one
    company-specific phrase filled in. The choice is recorded in the draft's ledger note (`projects: ...`).
 5. A neutral enquiry (the role could not be read) is not a template email and is unchanged.
+
+## 4b. Anni's purpose matcher, role rule and achievement sentence
+
+- **Limits:** a project's Description may be up to **500** characters (`PROJECT_DESCRIPTION_MAX`); TechStack 300, Context 3000, 15 keywords.
+  Write the Description as a short product explanation (what it does, the engineering, verified results); use TechStack for technologies,
+  Keywords for searchable concepts and Context for the detailed evidence.
+- **Who:** `PROJECT_MATCHING_V2_MEMBERS = ["anni"]` (`src/config/project-matching-v2.ts`). Lakshya and Rishi keep the original keyword matcher unchanged.
+- **How (`src/lib/projects/matching-v2.ts`):**
+  1. A role is AI/ML or SDE; only saved projects of that Category are eligible (an AI/ML project never enters an SDE role and the reverse).
+  2. Each keyword is mapped to purpose domains (voice, agentic, retrieval, document intelligence, computer vision, automation, systems, real time,
+     full stack; broad: LLM, ML; context: healthcare, compliance). The same keyword scores 100, a synonym 85, a related concept 70. Broad and context
+     domains count less and never qualify a project. Technology words (backend, Python, FastAPI, PostgreSQL, Docker, API, React, ...) count nothing.
+  3. The approved fixed projects compete too (profiles in the config). The best two are chosen by how much meaning each adds; the approved projects
+     start 20 points ahead, so a library project must clearly win. One winner replaces ONE approved project (the other stays); two winners replace
+     both; no winner = the approved template exactly.
+  4. A saved copy of an approved project (same name), a duplicate name, or a project without a Description is ignored; saved text that fails the draft
+     checks falls back to the approved template.
+- **Per-member keyword tags (`src/lib/projects/member-keywords.ts`):** the Project Keywords field is shared by all three members, so a keyword written
+  for one member's projects could steer another's. Write `Voice AI, RAG [anni] Voice AI [lukky] Agentic AI` : untagged text is shared, a tagged part
+  applies only to that member and replaces the shared text for them. Existing untagged keywords behave exactly as before.
+- **Roles (Anni, `resumeKindForAnni` in `config/resume-map.ts`):** backend, full stack, software engineer/developer, SDE, platform, systems and
+  application engineer roles are SDE (SDE template, SDE resume, SDE projects) unless the AI wording comes first ("AI Engineer", "AI Software
+  Engineer"). DevOps/SRE/cloud, Data and pure front-end roles keep their resumes. Lakshya and Rishi keep the original rule.
+- **Achievement sentence:** both Aniket templates carry "I ranked 88th in Bajaj HackRx 2025 among approximately 10,000 teams and cleared the initial
+  rounds of the Smart India Hackathon twice." directly after the DSA sentence.
 
 ## 5. Where to change it
 
@@ -69,7 +98,7 @@ Result `status`: `matched`, `primary-only`, `no-match`, `no-keyword`, `no-projec
 | Limits (30 projects, field sizes) | `src/lib/projects/types.ts` (server and form both use them) |
 | What counts as the same / related keyword | `src/config/project-keyword-aliases.ts` (a test checks no term is in two groups) |
 | Match strengths and thresholds | `LINK_SCORE`, `PRIMARY_MIN_SCORE`, `SUPPORTING_MIN_SCORE` in `matching.ts` |
-| How a matched project is written | `renderProject` in `network-finder/fixed-template.ts` (description, one relevant saved sentence, tech stack; `MAX_PROJECT_WORDS`) |
+| How a matched project is written | `renderProject` / `chooseProjects` in `network-finder/fixed-template.ts` (saved Description verbatim; the template's second project stays when only one matches) |
 | The approved template wording | `src/config/fixed-email-templates.ts` (bump `version`) |
 
 ## 6. Affected features

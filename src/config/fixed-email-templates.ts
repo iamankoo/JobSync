@@ -3,7 +3,9 @@ import type { MemberId } from "./members";
 /**
  * The six APPROVED fixed outreach templates (one per member and category: AI/ML or SDE). The wording below is the approved text and is
  * never rewritten: a draft fills in only the recipient, the company, the target role and one company-specific detail, and - when a
- * Connection has Project Keywords that match the member's own Project Library - replaces ONLY the project section (`projects`).
+ * Connection has Project Keywords that match the member's own Project Library - replaces ONLY the FIRST project of `projects` with the saved
+ * project (its Description verbatim). The second project of `projects` is the template's supporting project and stays unless two library
+ * projects match.
  *
  * Placeholders: {company}, {role}, {detail} (a company-specific noun phrase: "its work as ...", never invented).
  * To change the approved wording, edit it here and bump `version`.
@@ -61,7 +63,7 @@ export const FIXED_EMAIL_TEMPLATES: readonly FixedEmailTemplate[] = [
       { label: "LocoPilot", text: "Engineered an autonomous multi-agent AI software engineer that converts natural-language requirements into code. Integrated LangGraph, MCP servers, GitHub APIs, and persistent memory to support code generation, self-healing workflows, and automated PR generation." },
     ],
     outro: [
-      "I've also solved 650+ DSA problems on CodeChef, achieving a peak rating of 1800 (4-star). This has helped me develop strong problem-solving skills. Alongside my AI/ML experience, I also have strong backend engineering skills and experience building reliable APIs and backend systems.",
+      "I've also solved 650+ DSA problems on CodeChef, achieving a peak rating of 1800 (4-star). This has helped me develop strong problem-solving skills. I ranked 88th in Bajaj HackRx 2025 among approximately 10,000 teams and cleared the initial rounds of the Smart India Hackathon twice. Alongside my AI/ML experience, I also have strong backend engineering skills and experience building reliable APIs and backend systems.",
       "I was particularly interested in {company} because of {detail}. I'd love to explore an AI Engineering or Applied AI opportunity with your team.",
       "I've attached my AI-focused resume for your consideration. Would you be open to a brief conversation about potential opportunities?",
     ],
@@ -79,7 +81,7 @@ export const FIXED_EMAIL_TEMPLATES: readonly FixedEmailTemplate[] = [
       { label: "JobSync", text: "Developed a job-search and personalized outreach automation platform that researches companies, identifies relevant opportunities, selects role-specific resumes, and generates personalized Gmail drafts. Integrated company research, profile data, resume mapping, and outreach workflows to streamline the job application process while keeping email sending under manual control." },
     ],
     outro: [
-      "I've solved 650+ DSA problems on CodeChef, achieving a peak rating of 1800 (4-star), which has strengthened my problem-solving abilities. Alongside my backend engineering experience, I also have experience building AI/ML applications, working with LLMs, RAG pipelines, and multi-agent systems.",
+      "I've solved 650+ DSA problems on CodeChef, achieving a peak rating of 1800 (4-star), which has strengthened my problem-solving abilities. I ranked 88th in Bajaj HackRx 2025 among approximately 10,000 teams and cleared the initial rounds of the Smart India Hackathon twice. Alongside my backend engineering experience, I also have experience building AI/ML applications, working with LLMs, RAG pipelines, and multi-agent systems.",
       "I was particularly interested in {company} because of {detail}, and I'd love to explore how I could contribute to your engineering team.",
       "I've attached my SDE-focused resume for your consideration. Would you be open to a brief conversation about potential opportunities?",
     ],

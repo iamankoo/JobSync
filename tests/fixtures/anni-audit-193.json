@@ -1,0 +1,2424 @@
+[
+ {
+  "n": 1,
+  "company": "21st",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Developer Tools, React/Tailwind UI, MCP, AI Coding Agents",
+  "group": "moderate",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 2,
+  "company": "Caretta",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Real-Time AI, Sales Copilot, MCP, Call Intelligence",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 3,
+  "company": "Oxus",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Agentic AI, Internal Audit, SOX & GRC Compliance",
+  "group": "moderate",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 4,
+  "company": "Axion Orbital",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Space Tech, SAR Radar Intelligence, Earth Observation, Computer Vision",
+  "group": "weak",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 5,
+  "company": "Mantis Biotech",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Health AI, Digital Twins, Behavioral & Physiological Forecasting",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 6,
+  "company": "Constellation Space",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Space Tech, Satellite Telemetry, Physics-Informed ML, Ground Stations",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 7,
+  "company": "Haladir",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Agentic AI, Logistics Optimization, WMS/TMS/ERP Workflows",
+  "group": "moderate",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 8,
+  "company": "Haladir",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Agentic AI, Logistics Optimization, WMS/TMS/ERP Workflows",
+  "group": "moderate",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 9,
+  "company": "Lexius",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Computer Vision, Loss Prevention, Security Cameras, Video Search",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 10,
+  "company": "Panta",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Agentic AI, Commercial Insurance Brokerage, FinTech",
+  "group": "moderate",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 11,
+  "company": "Burt",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Agentic AI, Logistics, Freight Operations, Workflow Automation",
+  "group": "moderate",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 12,
+  "company": "Sequence Markets",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Agentic AI, MCP, Trading Execution, FinTech",
+  "group": "moderate",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 13,
+  "company": "Laurence",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "AI Platform, MCP, Data Analytics, Applied AI",
+  "group": "weak",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 14,
+  "company": "Fed10",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Agentic AI, Government Affairs, Policy AI",
+  "group": "moderate",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 15,
+  "company": "Verdex",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Healthcare AI, Clinical Workflows",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 16,
+  "company": "Fern",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Robotics, World Models, Physics Simulation",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 17,
+  "company": "10x Science",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Biotech, AI-Native Science",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 18,
+  "company": "Opalite Health",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Healthcare AI, Medical Interpretation, Language Layer",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 19,
+  "company": "Opalite Health",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Healthcare AI, Medical Interpretation, Language Layer",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 20,
+  "company": "TensorTest",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "RL Environments, AI Evals, Training Data, Robotics",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 21,
+  "company": "Q2Q",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "AI / Product Workflow",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 22,
+  "company": "Seeing Systems",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Systems Engineering, B2B Solutions",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 23,
+  "company": "Sparkles",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Developer Tools, AI Engineering, Workflow Automation",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 24,
+  "company": "Martini",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Generative AI, AI Video Production, Filmmaking Tools",
+  "group": "weak",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 25,
+  "company": "Byteport",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "File Transfer, Upload Acceleration, B2B Infrastructure",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 26,
+  "company": "Zypp",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Agent platform, RAG, backend",
+  "group": "weak",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 27,
+  "company": "Zaion",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Voice AI, contact center automation",
+  "group": "strong",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 28,
+  "company": "WOW-AI",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Conversational AI, customer support, knowledge retrieval",
+  "group": "strong",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 29,
+  "company": "WIZ.AI",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Voice AI, conversational AI, LLMs, RAG",
+  "group": "strong",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 30,
+  "company": "Weston Robot",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Robotics simulation, ROS, robotics software",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 31,
+  "company": "VoxaOne",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Conversational AI, voice AI, telephony",
+  "group": "strong",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 32,
+  "company": "VoiceDock",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Voice AI, telephony, real-time audio",
+  "group": "strong",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 33,
+  "company": "Voice Pilot",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Voice AI, AI receptionist, clinic telephone automation",
+  "group": "strong",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 34,
+  "company": "Vocca",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Healthcare voice AI, AI receptionist, clinic workflows",
+  "group": "strong",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 35,
+  "company": "Vivoka",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Voice AI SDK, embedded speech recognition",
+  "group": "strong",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 36,
+  "company": "Virage AI",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Conversational AI, tourism workflows, AI agents",
+  "group": "strong",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 37,
+  "company": "VetIntelligence",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Veterinary AI, RAG, Python, agents",
+  "group": "moderate",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 38,
+  "company": "Toku",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Voice AI, conversational AI, speech recognition",
+  "group": "strong",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 39,
+  "company": "The Agency CRM",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "AI CRM workflows, LLMs, full-stack engineering",
+  "group": "weak",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 40,
+  "company": "Tetherfi",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Conversational AI, contact center software, voice AI",
+  "group": "strong",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 41,
+  "company": "TenthNode",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Agentic AI, integrations, backend engineering",
+  "group": "moderate",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 42,
+  "company": "TALKR.ai",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Voice AI, conversational AI, telephony",
+  "group": "strong",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 43,
+  "company": "Stellar",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Customer support AI, AI agents, full-stack",
+  "group": "moderate",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 44,
+  "company": "Stateloop",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Robot learning, simulation, embodied AI",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 45,
+  "company": "SmartAvatar",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Conversational AI, avatars, software engineering",
+  "group": "strong",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 46,
+  "company": "Smart Robotics",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Robot perception, warehouse robotics, robotic picking",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 47,
+  "company": "Smalk",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Agentic AI, advertising infrastructure, developer tooling",
+  "group": "moderate",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 48,
+  "company": "Sista AI",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Voice AI, agentic workflows, customer support automation",
+  "group": "strong",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 49,
+  "company": "Selery",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Real-estate decision support, data engineering, full-stack",
+  "group": "weak",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 50,
+  "company": "Sapient Intelligence",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Reasoning models, agent infrastructure",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 51,
+  "company": "Re:Shark",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Agentic AI, CRM automation, backend",
+  "group": "moderate",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 52,
+  "company": "PRVW.AI",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Decision intelligence, AI data platform, regulated workflows",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 53,
+  "company": "Ordalie",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Legal AI, document search, full-stack",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 54,
+  "company": "Oppr",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Document processing, workflow automation",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 55,
+  "company": "Oceano Robotics",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Robotics software, robotics simulation",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 56,
+  "company": "Nucleus Enterprise AI",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Agentic AI, tool integrations, local AI, backend",
+  "group": "moderate",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 57,
+  "company": "Novacture",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Agentic AI, actuarial decision support, backend engineering",
+  "group": "moderate",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 58,
+  "company": "Northpierce",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Agent platform, agent evaluation, workflow automation",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 59,
+  "company": "Nestria AI",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Agentic AI, RAG, enterprise workflows",
+  "group": "moderate",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 60,
+  "company": "naviai",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Voice AI, RAG, agent infrastructure",
+  "group": "strong",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 61,
+  "company": "NAISE",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "AI agents, generative image, TypeScript backend",
+  "group": "moderate",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 62,
+  "company": "Movel AI",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Robot software, navigation, fleet tools",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 63,
+  "company": "Moonlit",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Legal search, document intelligence, data engineering",
+  "group": "weak",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 64,
+  "company": "mikomiko",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Generative image, image editing, generative video",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 65,
+  "company": "Marso Robotics",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Robot learning, manipulation, robotics software",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 66,
+  "company": "Manus AI",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Agentic AI, tool use, full-stack engineering",
+  "group": "moderate",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 67,
+  "company": "MANUS",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Robot learning, simulation, dexterous manipulation",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 68,
+  "company": "Luscia",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "RAG, LLMs, agents, backend",
+  "group": "moderate",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 69,
+  "company": "LinkDesk",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Customer support automation, RAG, agent orchestration",
+  "group": "weak",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 70,
+  "company": "Lenno",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Agent orchestration, agent tools, backend",
+  "group": "weak",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 71,
+  "company": "Legal Mind",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Legal AI, document analysis, retrieval",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 72,
+  "company": "Kleio",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Conversational AI, customer experience, backend integrations",
+  "group": "strong",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 73,
+  "company": "Kleep",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Generative imaging, fashion AI, software engineering",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 74,
+  "company": "Klarora",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Agentic workflows, document automation, full-stack engineering",
+  "group": "moderate",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 75,
+  "company": "Kabam Robotics",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Robot fleet software, robotics testing, autonomy",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 76,
+  "company": "Inklura",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "AI-assisted customer support, anomaly detection, full-stack",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 77,
+  "company": "HostYourAI",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "AI assistants, RAG, AI infrastructure",
+  "group": "weak",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 78,
+  "company": "Hopia",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Clinical operations, symbolic AI, decision support",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 79,
+  "company": "Hivebotics",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Robotics software, autonomy, perception",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 80,
+  "company": "Griffin Labs",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Robot learning, VLA, reinforcement learning",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 81,
+  "company": "GetVocal AI",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Voice AI, contact centers, agent evaluation",
+  "group": "strong",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 82,
+  "company": "Genlook",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Generative image, virtual try-on, API",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 83,
+  "company": "Fozzels",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Generative product content, image editing, e-commerce",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 84,
+  "company": "FORMAS.AI",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Generative image, generative video, full-stack engineering",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 85,
+  "company": "Flowlity",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Supply chain decision support, forecasting, backend",
+  "group": "weak",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 86,
+  "company": "Fizyr",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Robot vision, robotic picking, perception software",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 87,
+  "company": "FinancialFilings",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Document processing, MCP, Python backend",
+  "group": "weak",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 88,
+  "company": "ENTR",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Document intelligence, ERP automation",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 89,
+  "company": "Enreach",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Conversational AI, contact centers, voice automation",
+  "group": "strong",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 90,
+  "company": "Elderwise",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Healthcare conversational AI, clinical decision support",
+  "group": "strong",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 91,
+  "company": "EIS",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Voice AI, contact center agents, AI evaluation",
+  "group": "strong",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 92,
+  "company": "DotCoAi",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "AI evaluation, model testing, AI governance, backend",
+  "group": "weak",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 93,
+  "company": "Dot Robot",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Robotics software, robot systems, motion control",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 94,
+  "company": "dConstruct Robotics",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Robotics software, mapping, autonomous navigation",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 95,
+  "company": "Corvio",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "RAG, agent memory, Python, document retrieval",
+  "group": "weak",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 96,
+  "company": "Conversed AI",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Conversational AI, voice agents, integrations",
+  "group": "strong",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 97,
+  "company": "Conitiv",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Risk decision support, data pipelines, AI compliance",
+  "group": "weak",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 98,
+  "company": "Cominty",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Agent infrastructure, enterprise RAG, workflow automation",
+  "group": "weak",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 99,
+  "company": "Cobalt",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Voice AI, speech-to-text, backend",
+  "group": "strong",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 100,
+  "company": "Cleo Labs",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "RAG, regulatory document intelligence, multi-agent workflows",
+  "group": "moderate",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 101,
+  "company": "Citerio AI",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Conversational commerce, AI agents",
+  "group": "moderate",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 102,
+  "company": "Calldesk",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Voice AI, call center automation",
+  "group": "strong",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 103,
+  "company": "BOOPER",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "AI pricing, analytics, retail decision support",
+  "group": "weak",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 104,
+  "company": "Awesome Compliance",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Legal AI, compliance decision support",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 105,
+  "company": "AUXIL-IA",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Agentic AI, email automation, business workflows",
+  "group": "moderate",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 106,
+  "company": "AssistYou",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Voice AI, call center automation",
+  "group": "strong",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 107,
+  "company": "Arfino",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Voice AI, chatbots, workflow orchestration",
+  "group": "strong",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 108,
+  "company": "Anyshift",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Agentic developer tools, infrastructure decision support",
+  "group": "moderate",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 109,
+  "company": "Alauda",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Agent platform, AI infrastructure, Kubernetes",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 110,
+  "company": "AiChat",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Conversational AI, customer support agents, voice AI",
+  "group": "strong",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 111,
+  "company": "AI Phone Assistant",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "AI receptionist, voice agents, telephony",
+  "group": "strong",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 112,
+  "company": "AgentsLab",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Agentic workflows, order processing, business automation",
+  "group": "moderate",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 113,
+  "company": "AgenticSquadAI",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Agentic AI, LangGraph, customer support automation",
+  "group": "moderate",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 114,
+  "company": "Acrab",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Agent SDK, agent infrastructure, LLM evaluation",
+  "group": "weak",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 115,
+  "company": "2501.ai",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "AI agent tooling, observability, incident decision support",
+  "group": "moderate",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 116,
+  "company": "BaseFrame",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Agentic AI, Workflow Discovery, Local Models, Hardware Scoping",
+  "group": "moderate",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 117,
+  "company": "Perfectly",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Agentic AI, AI Recruiting, Recommendation Systems",
+  "group": "moderate",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 118,
+  "company": "Jinba",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Agentic AI, Enterprise Workflow Automation, MCP",
+  "group": "moderate",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 119,
+  "company": "Compresr",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "RAG, Context Compression, LLM Infrastructure, Token Optimization",
+  "group": "weak",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 120,
+  "company": "Zymbly",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Aviation Ops, Decision-Support AI, Enterprise Software",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 121,
+  "company": "Lance",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Voice AI, Agentic AI, Hospitality Ops, Computer-Use Agents",
+  "group": "strong",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 122,
+  "company": "DAIVIN!",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "DeepTech, Hardware, Electrolysis, Dive Gear",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 123,
+  "company": "Polymath",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Agentic AI, RL Environments, Agent Evaluation",
+  "group": "moderate",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 124,
+  "company": "ARC Prize",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "AGI Benchmarks, AI Reasoning, Research",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 125,
+  "company": "Aurorin CAD",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "CAD Kernel, Mechanical Engineering, AI-Native Design",
+  "group": "kw-no-match",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 126,
+  "company": "Kenja",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Rag, Agentic Ai",
+  "group": "moderate",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 127,
+  "company": "Kenja",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Rag, Agentic Ai",
+  "group": "moderate",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 128,
+  "company": "Kenja",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Rag, Agentic Ai",
+  "group": "moderate",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 129,
+  "company": "Lumia Security",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Rag, Agentic Ai",
+  "group": "moderate",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 130,
+  "company": "Kugel Audio",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Rag, Agentic Ai",
+  "group": "moderate",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 131,
+  "company": "Clinikally",
+  "role": "Backend Engineer",
+  "roleCategory": "SDE",
+  "keyword": "Backend endgineering",
+  "group": "sde-wrong",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket_Raj_SDE.pdf"
+ },
+ {
+  "n": 132,
+  "company": "Elyos",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Rag, Agentic Ai",
+  "group": "moderate",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 133,
+  "company": "Elyos",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Rag, Agentic Ai",
+  "group": "moderate",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 134,
+  "company": "RentAHuman",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 135,
+  "company": "Huscarl",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 136,
+  "company": "Chert",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 137,
+  "company": "ReasonBlocks",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 138,
+  "company": "Control Seat",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 139,
+  "company": "Light Anchor",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 140,
+  "company": "Hedge Specialty",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 141,
+  "company": "elbic (by KugelAudio)",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 142,
+  "company": "Anoria",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 143,
+  "company": "Rudus",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 144,
+  "company": "Chronicle Labs",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 145,
+  "company": "AgentPhone",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 146,
+  "company": "Current",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 147,
+  "company": "Scope",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 148,
+  "company": "Arden",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 149,
+  "company": "Wakeshift",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 150,
+  "company": "Armature",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 151,
+  "company": "Hyper",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 152,
+  "company": "Klarify",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 153,
+  "company": "Arctic Health",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 154,
+  "company": "CharacterQuilt",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 155,
+  "company": "Flowscope",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 156,
+  "company": "The Company Company",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 157,
+  "company": "Multiplier",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 158,
+  "company": "FinalDose",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 159,
+  "company": "HeyClicky",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 160,
+  "company": "Advanced Metal Research",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 161,
+  "company": "Hexa",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 162,
+  "company": "transload",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 163,
+  "company": "Deep Interactions",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 164,
+  "company": "KelAI",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 165,
+  "company": "Avea Robotics",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 166,
+  "company": "Result",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 167,
+  "company": "RightNow AI",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 168,
+  "company": "Codag",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 169,
+  "company": "Twolabs",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 170,
+  "company": "Gravy",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 171,
+  "company": "Uno Wallet",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 172,
+  "company": "Tago Health",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 173,
+  "company": "Rex",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 174,
+  "company": "Infera Bio",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 175,
+  "company": "Walter",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 176,
+  "company": "Wealor",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 177,
+  "company": "Eight Send",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 178,
+  "company": "Context.dev",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 179,
+  "company": "RealPact",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 180,
+  "company": "Akkari",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 181,
+  "company": "Agentcard",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 182,
+  "company": "XenosLabs (Glass)",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 183,
+  "company": "WIM",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 184,
+  "company": "Vooy",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 185,
+  "company": "VMONSTER",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 186,
+  "company": "VISIONSPACE",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 187,
+  "company": "VICEVERSA",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 188,
+  "company": "Verbex",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 189,
+  "company": "VagelChips",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 190,
+  "company": "TUNiB",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 191,
+  "company": "Transistor Robotics",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 192,
+  "company": "TOSKY",
+  "role": "Agentic AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "",
+  "group": "no-keyword",
+  "deployedProjects": [
+   "DeepLens",
+   "LocoPilot"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ },
+ {
+  "n": 193,
+  "company": "Softude",
+  "role": "Applied AI Engineer",
+  "roleCategory": "AI/ML",
+  "keyword": "Rag, Agentic Ai",
+  "group": "moderate",
+  "deployedProjects": [
+   "WOW Ai"
+  ],
+  "resume": "Aniket-Raj-AIML.pdf"
+ }
+]
